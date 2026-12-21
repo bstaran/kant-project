@@ -1,6 +1,20 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ── 비밀 값: 절대 레포에 올리지 않기 ──
+# .env.local 에는 DB 비밀번호가 들어 있어요.
+.env
+.env*.local
+.env.*
+# 환경 변수의 값을 비운 예시 파일(팀원들이 변수명 파악 후 .env.local 에 값을 채워 넣는 용도)
+!.env.example
 
-# dependencies
+# DB 인증서 파일(팀원들만 개인적으로 공유)
+/certs
+*.cert
+*.crt
+*.pem
+
+# ── 설치하면 다시 생기는 것 ──
+# 삭제해도 npm install 하면 다시 생성.
+# 파일의 크기가 커서 github에 직접 올리지 않음(수백 MB)
 /node_modules
 /.pnp
 .pnp.*
@@ -10,32 +24,26 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# ── 빌드하면 다시 생기는 것 ──
 /.next/
 /out/
-
-# production
 /build
+next-env.d.ts
+*.tsbuildinfo
 
-# misc
-.DS_Store
-*.pem
+# ── 테스트 결과 ──
+/coverage
 
-# debug
+# ── 배포 설정(각자 컴퓨터용) ──
+.vercel
+
+# ── 로그 ──
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# ── 운영체제·에디터가 만드는 파일 ──
+.DS_Store
+Thumbs.db
+.idea/
