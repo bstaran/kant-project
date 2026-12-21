@@ -5,7 +5,7 @@ import { mockProducts } from "@/lib/mock-products";
 export default function HomePage() {
   // 추천 상품: 평점 높은 순 3개
   const recommendedProducts = [...mockProducts]
-    .sort((a, b) => b.rating - a.rating)
+    .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1))
     .slice(0, 3);
 
   // 신상품: 최근 등록 순 3개

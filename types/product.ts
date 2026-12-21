@@ -1,36 +1,39 @@
+import type { PaginationParams } from "./api";
+
+export type ProductId = string;
+
 export type ProductBrand = "다이소" | "이케아";
 
 export type ProductCategory = "수납함" | "주방 정리용품" | "조명";
 
 export type ProductStatus = "ON_SALE" | "SOLD_OUT";
 
-export type ProductSort = "latest" | "price-asc" | "price-desc" | "rating-desc";
+export type ProductSort = "latest" | "price-asc" | "price-desc" | "rating-desc" | "popular";
 
-// 화면에서 사용하는 상품 타입
-export interface Product {
-  id: number;
-  sourceId: string;
+// 원본 상품 ID를 상세 경로와 패키지, 주문에서 공통으로 사용한다.
+export type Product = {
+  id: ProductId;
   productCode: string;
   brand: ProductBrand;
   category: ProductCategory;
   name: string;
   price: number;
-  rating: number;
-  width: number;
-  depth: number;
-  height: number;
+  rating: number | null;
+  width: number | null;
+  depth: number | null;
+  height: number | null;
   stock: number;
   status: ProductStatus;
-  imageUrl: string;
-  sourceUrl: string;
+  imageUrl: string | null;
+  sourceUrl: string | null;
   tags: string[];
-  description: string;
+  description: string | null;
   createdAt: string;
-}
+};
 
 // 원본 JSON 상품 타입
-export interface RawProduct {
-  id: string;
+export type RawProduct = {
+  id: ProductId;
   name: string;
   brand: string;
   product_code: string;
@@ -45,17 +48,18 @@ export interface RawProduct {
   tags: string[];
   image_url: string;
   source_url: string;
-}
+};
 
-// 상품 검색 및 필터 조건
-export interface ProductFilterParams {
-  keyword?: string;
+export type ProductFilterParams = PaginationParams & {
+  q?: string;
   brand?: ProductBrand;
   category?: ProductCategory;
-  width?: number;
-  depth?: number;
-  height?: number;
+  w?: number;
+  d?: number;
+  h?: number;
   sort?: ProductSort;
-  page?: number;
-  limit?: number;
-}
+};
+
+export type CreateProductRequest = Omit<Product, "createdAt">;
+
+export type UpdateProductRequest = Partial<Omit<CreateProductRequest, "id">>;

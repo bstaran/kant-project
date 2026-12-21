@@ -1,0 +1,57 @@
+import type { PaginationParams } from "./api";
+import type { Member } from "./member";
+import type { OrderDetail, OrderStatus, OrderSummary } from "./order";
+import type { ProductBrand, ProductCategory } from "./product";
+
+export type AdminMemberFilterParams = PaginationParams & {
+  q?: string;
+};
+
+export type AdminMemberSummary = Pick<
+  Member,
+  "id" | "name" | "email" | "phone" | "createdAt" | "status"
+>;
+
+export type AdminMemberDetail = AdminMemberSummary & {
+  address: Member["address"];
+  orders: OrderSummary[];
+};
+
+export type AdminOrderFilterParams = PaginationParams & {
+  status?: OrderStatus;
+};
+
+export type AdminOrderDetail = OrderDetail & {
+  member: Pick<Member, "id" | "name" | "email">;
+};
+
+export type DashboardSummary = {
+  memberCount: number;
+  productCount: number;
+  todayOrderCount: number;
+  totalSales: number;
+};
+
+export type DailySales = {
+  date: string;
+  orderCount: number;
+  salesAmount: number;
+};
+
+export type CategorySales = {
+  category: ProductCategory;
+  percentage: number;
+};
+
+export type BrandComparison = {
+  brand: ProductBrand;
+  averagePrice: number | null;
+  averageRating: number | null;
+};
+
+// GET /api/admin/analytics에서 집계 결과가 없는 항목은 빈 배열로 반환한다.
+export type AdminAnalytics = {
+  dailySales: DailySales[];
+  categorySales: CategorySales[];
+  brandComparisons: BrandComparison[];
+};
