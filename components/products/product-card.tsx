@@ -1,6 +1,7 @@
 import Link from "next/link";
-import type { Product } from "@/types/product";
+
 import { formatPrice } from "@/lib/format";
+import type { Product } from "@/types/product";
 
 interface ProductCardProps {
   product: Product;
@@ -11,7 +12,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Link
-      href={`/products/${product.id}`}
+      href={`/products/${encodeURIComponent(product.id)}`}
       className="block overflow-hidden rounded-md border border-gray-300 bg-white p-3 transition hover:shadow-md"
     >
       {/* 상품 이미지 */}
@@ -47,7 +48,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* 상품 치수 */}
       <p className="mt-1 text-xs text-gray-500">
-        {product.width} × {product.depth} × {product.height} cm
+        {product.width ?? "-"} × {product.depth ?? "-"} × {product.height ?? "-"} cm
       </p>
 
       {/* 가격 및 평점 */}
@@ -57,7 +58,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </span>
 
         <span className="text-sm text-gray-500">
-          ★ {product.rating.toFixed(1)}
+          {product.rating === null ? "평점 없음" : `★ ${product.rating.toFixed(1)}`}
         </span>
       </div>
     </Link>

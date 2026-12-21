@@ -46,9 +46,8 @@ function normalizeBrand(brand: string): ProductBrand {
 
 // 원본 JSON을 화면용 상품 데이터로 변환
 export const mockProducts: Product[] = dataset.items.map(
-  (item: RawProduct, index): Product => ({
-    id: index + 1,
-    sourceId: item.id,
+  (item: RawProduct): Product => ({
+    id: item.id,
     productCode: item.product_code,
     name: item.name,
     brand: normalizeBrand(item.brand),
