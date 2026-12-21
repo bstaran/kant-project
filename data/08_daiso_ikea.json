@@ -1,0 +1,689 @@
+{
+  "dataset_id": "08_daiso_ikea",
+  "name": "다이소·이케아 리빙 상품",
+  "record_count": 30,
+  "items": [
+    {
+      "id": "daiso:1024076",
+      "name": "클리어 수납 박스",
+      "brand": "다이소",
+      "product_code": "1024076",
+      "category": "리빙박스/다용도정리함",
+      "price": 5000,
+      "dimensions_cm": {
+        "w": 36,
+        "d": 26,
+        "h": 18
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "투명",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20260918/HSW7qVjuGfSedpgbKURm1024076_00_00HSW7qVjuGfSedpgbKURm.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1024076"
+    },
+    {
+      "id": "daiso:1047534",
+      "name": "멀티 클리어 수납 박스 44 X 33 X 26 cm",
+      "brand": "다이소",
+      "product_code": "1047534",
+      "category": "리빙박스/다용도정리함",
+      "price": 5000,
+      "dimensions_cm": {
+        "w": 44,
+        "d": 33,
+        "h": 26
+      },
+      "rating": 4.8,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "투명",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20240419/JlPd6xjzEXAkS4iFcqMN1047534_00_00JlPd6xjzEXAkS4iFcqMN.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1047534"
+    },
+    {
+      "id": "daiso:1050116",
+      "name": "리빙 뚜껑 수납함 37 X 27 X 17 cm 대형",
+      "brand": "다이소",
+      "product_code": "1050116",
+      "category": "리빙박스/다용도정리함",
+      "price": 3000,
+      "dimensions_cm": {
+        "w": 37,
+        "d": 27,
+        "h": 17
+      },
+      "rating": 4.8,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20251217/S1B1WYq78RE05bFs9pam1050116_00_00S1B1WYq78RE05bFs9pam.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1050116"
+    },
+    {
+      "id": "daiso:1061251",
+      "name": "반투명 뚜껑 수납함 중형 21.7 X 17.5 X 7.5 cm",
+      "brand": "다이소",
+      "product_code": "1061251",
+      "category": "리빙박스/다용도정리함",
+      "price": 2000,
+      "dimensions_cm": {
+        "w": 21.7,
+        "d": 17.5,
+        "h": 7.5
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "투명",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20251208/qcSY2jGMlp0MHL6Kvwdd1061251_00_00qcSY2jGMlp0MHL6Kvwdd.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1061251"
+    },
+    {
+      "id": "daiso:1034027",
+      "name": "투명 수납함 대",
+      "brand": "다이소",
+      "product_code": "1034027",
+      "category": "리빙박스/다용도정리함",
+      "price": 3000,
+      "dimensions_cm": {
+        "w": 35,
+        "d": 25,
+        "h": 16
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "투명",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20260402/E5F1Ta8xnNRUUOQtvmua1034027_00_00E5F1Ta8xnNRUUOQtvmua.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1034027"
+    },
+    {
+      "id": "daiso:1042180",
+      "name": "쌓을수있는 주방걸이 43x29.5x16cm",
+      "brand": "다이소",
+      "product_code": "1042180",
+      "category": "주방걸이",
+      "price": 3000,
+      "dimensions_cm": {
+        "w": 43,
+        "d": 29.5,
+        "h": 16
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20231204/GO7LY4bC9xBg2oEY3EiH1042180_00_00GO7LY4bC9xBg2oEY3EiH.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1042180"
+    },
+    {
+      "id": "daiso:1083696",
+      "name": "주방 코너 선반",
+      "brand": "다이소",
+      "product_code": "1083696",
+      "category": "주방선반",
+      "price": 2000,
+      "dimensions_cm": {
+        "w": 24,
+        "d": 24,
+        "h": 15
+      },
+      "rating": 4.9,
+      "tags": [
+        "다이소",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PM/20261112/BsxMkpa7YMBSM214uGXQ1083696_00_00BsxMkpa7YMBSM214uGXQ.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1083696"
+    },
+    {
+      "id": "daiso:1076738",
+      "name": "스틸 코너 2단 정리대 22.5 X 22.5 X 11.5 cm",
+      "brand": "다이소",
+      "product_code": "1076738",
+      "category": "주방선반",
+      "price": 2000,
+      "dimensions_cm": {
+        "w": 22.5,
+        "d": 22.5,
+        "h": 11.5
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20260811/D5L7ygVdLFpBxbvqa6Yr1076738_00_00D5L7ygVdLFpBxbvqa6Yr.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1076738"
+    },
+    {
+      "id": "daiso:67464",
+      "name": "접이식 정방형 정리 선반",
+      "brand": "다이소",
+      "product_code": "67464",
+      "category": "주방선반",
+      "price": 1000,
+      "dimensions_cm": {
+        "w": 26,
+        "d": 20,
+        "h": 15
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20250116/g4Kh4iZjmbIY1IeLa5kn67464_00_00g4Kh4iZjmbIY1IeLa5kn.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=67464"
+    },
+    {
+      "id": "daiso:1036164",
+      "name": "키친 와이어 수납받침대 그레이",
+      "brand": "다이소",
+      "product_code": "1036164",
+      "category": "주방선반",
+      "price": 1000,
+      "dimensions_cm": {
+        "w": 30,
+        "d": 15,
+        "h": 13
+      },
+      "rating": 4.6,
+      "tags": [
+        "다이소",
+        "수납정리",
+        "자취필수",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20231204/T1FlLwLzKHVyUMteTkSj1036164_00_00T1FlLwLzKHVyUMteTkSj.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1036164"
+    },
+    {
+      "id": "daiso:1068043",
+      "name": "컬러 촛불 모양 LED 무드등 3개입 전구색",
+      "brand": "다이소",
+      "product_code": "1068043",
+      "category": "스탠드/무드등",
+      "price": 1000,
+      "dimensions_cm": {
+        "w": 4,
+        "d": 4,
+        "h": 5
+      },
+      "rating": 4.8,
+      "tags": [
+        "다이소",
+        "조명",
+        "무드등",
+        "인테리어",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20260422/Z6K9okdzZ1nfyMoJ7D1I1068043_00_00Z6K9okdzZ1nfyMoJ7D1I.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1068043"
+    },
+    {
+      "id": "daiso:1069790",
+      "name": "LED 수면등 등기구(1W)",
+      "brand": "다이소",
+      "product_code": "1069790",
+      "category": "스탠드/무드등",
+      "price": 3000,
+      "dimensions_cm": {
+        "w": 7,
+        "d": 7,
+        "h": 6.5
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "조명",
+        "무드등",
+        "인테리어",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20251202/HbgdX8OvoIe6IQJMkEu21069790_00_00HbgdX8OvoIe6IQJMkEu2.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1069790"
+    },
+    {
+      "id": "daiso:1069789",
+      "name": "LED 수면등 등기구(2W)",
+      "brand": "다이소",
+      "product_code": "1069789",
+      "category": "스탠드/무드등",
+      "price": 3000,
+      "dimensions_cm": {
+        "w": 8,
+        "d": 8,
+        "h": 7.5
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "조명",
+        "무드등",
+        "인테리어",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20251202/zsC0eIf0z8SvJ06I65zA1069789_00_00zsC0eIf0z8SvJ06I65zA.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1069789"
+    },
+    {
+      "id": "daiso:1058707",
+      "name": "밝기 조절 LED 야간 램프",
+      "brand": "다이소",
+      "product_code": "1058707",
+      "category": "스탠드/무드등",
+      "price": 2000,
+      "dimensions_cm": {
+        "w": 7.5,
+        "d": 7.5,
+        "h": 7
+      },
+      "rating": 4.6,
+      "tags": [
+        "다이소",
+        "조명",
+        "무드등",
+        "인테리어",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20250919/LblAevT3TFrLiYbp8PCz1058707_00_00LblAevT3TFrLiYbp8PCz.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1058707"
+    },
+    {
+      "id": "daiso:1068044",
+      "name": "촛불 모양 LED 무드등 3개입 전구색",
+      "brand": "다이소",
+      "product_code": "1068044",
+      "category": "스탠드/무드등",
+      "price": 1000,
+      "dimensions_cm": {
+        "w": 4,
+        "d": 4,
+        "h": 5
+      },
+      "rating": 4.7,
+      "tags": [
+        "다이소",
+        "조명",
+        "무드등",
+        "인테리어",
+        "가성비"
+      ],
+      "image_url": "https://cdn.daisomall.co.kr/file/PD/20260423/Da6dnWnYKEmN57bkkoc11068044_00_00Da6dnWnYKEmN57bkkoc1.jpg",
+      "source_url": "https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1068044"
+    },
+    {
+      "id": "ikea:702.628.28",
+      "name": "드뢰나 수납함 - 화이트 33x38x33 cm",
+      "brand": "이케아",
+      "product_code": "702.628.28",
+      "category": "서류/미디어수납함",
+      "price": 5900,
+      "dimensions_cm": {
+        "w": 33,
+        "d": 38,
+        "h": 33
+      },
+      "rating": 4.7,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/droena-box-white__0713066_pe729170_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/droena-box-white-70262828/"
+    },
+    {
+      "id": "ikea:103.953.84",
+      "name": "페르클라 수납박스 55x49x19 cm",
+      "brand": "이케아",
+      "product_code": "103.953.84",
+      "category": "의류수납함",
+      "price": 2500,
+      "dimensions_cm": {
+        "w": 55,
+        "d": 49,
+        "h": 19
+      },
+      "rating": 4.8,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "가성비"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/paerkla-storage-case__0716331_pe730816_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/paerkla-storage-case-10395384/"
+    },
+    {
+      "id": "ikea:003.160.66",
+      "name": "소케르비트 수납함+뚜껑 - 화이트 38x51x30 cm",
+      "brand": "이케아",
+      "product_code": "003.160.66",
+      "category": "보조수납함",
+      "price": 12900,
+      "dimensions_cm": {
+        "w": 38,
+        "d": 51,
+        "h": 30
+      },
+      "rating": 4.7,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/sockerbit-box-with-lid-white__0711189_pe728058_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/sockerbit-box-with-lid-white-00316066/"
+    },
+    {
+      "id": "ikea:394.407.67",
+      "name": "삼라 수납함+뚜껑 - 투명 57x39x28 cm/45 l",
+      "brand": "이케아",
+      "product_code": "394.407.67",
+      "category": "보조수납함",
+      "price": 9900,
+      "dimensions_cm": {
+        "w": 57,
+        "d": 39,
+        "h": 28
+      },
+      "rating": 4.7,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "투명"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/samla-box-with-lid-transparent__0711813_pe728492_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/samla-box-with-lid-transparent-s39440767/"
+    },
+    {
+      "id": "ikea:295.611.99",
+      "name": "쿠기스 수납함+뚜껑 - 화이트 26x35x15 cm",
+      "brand": "이케아",
+      "product_code": "295.611.99",
+      "category": "서류/미디어수납함",
+      "price": 13400,
+      "dimensions_cm": {
+        "w": 26,
+        "d": 35,
+        "h": 15
+      },
+      "rating": 4.7,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/kuggis-box-with-lid-white__0713072_pe729176_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/kuggis-box-with-lid-white-s29561199/"
+    },
+    {
+      "id": "ikea:505.361.60",
+      "name": "바리에라 선반인서트 - 화이트 45.5x29x16 cm",
+      "brand": "이케아",
+      "product_code": "505.361.60",
+      "category": "내부 수납 솔루션 및 부품",
+      "price": 12900,
+      "dimensions_cm": {
+        "w": 45.5,
+        "d": 29,
+        "h": 16
+      },
+      "rating": 4.6,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/variera-shelf-insert-white__1098205_pe865322_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/variera-shelf-insert-white-50536160/"
+    },
+    {
+      "id": "ikea:505.344.01",
+      "name": "폴뤼케 걸이식바구니 36x26x14 cm",
+      "brand": "이케아",
+      "product_code": "505.344.01",
+      "category": "벽걸이정리용품",
+      "price": 6000,
+      "dimensions_cm": {
+        "w": 26,
+        "d": 36,
+        "h": 14
+      },
+      "rating": 4.7,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/palycke-clip-on-basket__1094044_pe863299_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/palycke-clip-on-basket-50534401/"
+    },
+    {
+      "id": "ikea:003.133.22",
+      "name": "오스트비트 접시꽂이 - 대나무",
+      "brand": "이케아",
+      "product_code": "003.133.22",
+      "category": "식기수납/건조대",
+      "price": 2900,
+      "dimensions_cm": {
+        "w": 12,
+        "d": 27.5,
+        "h": 8.5
+      },
+      "rating": 4.6,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/ostbit-plate-holder-bamboo__0406313_pe569286_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/ostbit-plate-holder-bamboo-00313322/"
+    },
+    {
+      "id": "ikea:501.777.27",
+      "name": "바리에라 선반인서트 - 화이트 32x28x16 cm",
+      "brand": "이케아",
+      "product_code": "501.777.27",
+      "category": "서랍 정리 칸막이",
+      "price": 5900,
+      "dimensions_cm": {
+        "w": 32,
+        "d": 28,
+        "h": 16
+      },
+      "rating": 4.6,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/variera-shelf-insert-white__81980_pe207259_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/variera-shelf-insert-white-50177727/"
+    },
+    {
+      "id": "ikea:106.014.64",
+      "name": "스메케르 식기도구트레이 - 브라이트그린 31x26 cm",
+      "brand": "이케아",
+      "product_code": "106.014.64",
+      "category": "40cm 서랍용 커트러리 정리함",
+      "price": 1800,
+      "dimensions_cm": {
+        "w": 31,
+        "d": 26,
+        "h": 4.5
+      },
+      "rating": 4.6,
+      "tags": [
+        "이케아",
+        "수납정리",
+        "자취필수",
+        "주방정리",
+        "공간활용",
+        "가성비"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/smaecker-cutlery-tray-bright-green__1393950_pe966370_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/smaecker-cutlery-tray-bright-green-10601464/"
+    },
+    {
+      "id": "ikea:302.838.99",
+      "name": "파도 탁상스탠드 - 화이트 25 cm",
+      "brand": "이케아",
+      "product_code": "302.838.99",
+      "category": "탁상 단스탠드",
+      "price": 24900,
+      "dimensions_cm": {
+        "w": 25,
+        "d": 25,
+        "h": 24
+      },
+      "rating": 4.5,
+      "tags": [
+        "이케아",
+        "조명",
+        "무드등",
+        "인테리어",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/fado-table-lamp-white__0606976_pe682645_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/fado-table-lamp-white-30283899/"
+    },
+    {
+      "id": "ikea:806.012.72",
+      "name": "할가트 탁상스탠드 - 밝기조절 화이트/화이트 세라믹 35 cm",
+      "brand": "이케아",
+      "product_code": "806.012.72",
+      "category": "탁상 단스탠드",
+      "price": 69900,
+      "dimensions_cm": {
+        "w": 24,
+        "d": 24,
+        "h": 35
+      },
+      "rating": 3.7,
+      "tags": [
+        "이케아",
+        "조명",
+        "무드등",
+        "인테리어",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/halgatt-table-lamp-dimmable-white-white-ceramic__1429908_pe981980_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/halgatt-table-lamp-dimmable-white-white-ceramic-80601272/"
+    },
+    {
+      "id": "ikea:003.213.79",
+      "name": "오르스티드 탁상스탠드 - 황동/화이트",
+      "brand": "이케아",
+      "product_code": "003.213.79",
+      "category": "탁상 단스탠드",
+      "price": 29900,
+      "dimensions_cm": {
+        "w": 36,
+        "d": 36,
+        "h": 55
+      },
+      "rating": 4.8,
+      "tags": [
+        "이케아",
+        "조명",
+        "무드등",
+        "인테리어",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/arstid-table-lamp-brass-white__0609329_pe684454_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/arstid-table-lamp-brass-white-00321379/"
+    },
+    {
+      "id": "ikea:306.176.09",
+      "name": "바름블릭스트 LED 탁상스탠드/벽등 - 오렌지 유리/원형 30 cm",
+      "brand": "이케아",
+      "product_code": "306.176.09",
+      "category": "LED조명",
+      "price": 79900,
+      "dimensions_cm": {
+        "w": 30,
+        "d": 30,
+        "h": 11
+      },
+      "rating": 4.3,
+      "tags": [
+        "이케아",
+        "조명",
+        "무드등",
+        "인테리어"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/varmblixt-led-table-wall-lamp-orange-glass-round__1116616_pe872535_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/varmblixt-led-table-wall-lamp-orange-glass-round-30617609/"
+    },
+    {
+      "id": "ikea:504.376.69",
+      "name": "텔뷘 탁상스탠드 - 니켈 도금/오팔 화이트 유리 40 cm",
+      "brand": "이케아",
+      "product_code": "504.376.69",
+      "category": "탁상 단스탠드",
+      "price": 79900,
+      "dimensions_cm": {
+        "w": 26,
+        "d": 26,
+        "h": 40
+      },
+      "rating": 4.6,
+      "tags": [
+        "이케아",
+        "조명",
+        "무드등",
+        "인테리어",
+        "화이트"
+      ],
+      "image_url": "https://www.ikea.com/kr/ko/images/products/taellbyn-table-lamp-nickel-plated-opal-white-glass__0779136_pe759268_s5.jpg",
+      "source_url": "https://www.ikea.com/kr/ko/p/taellbyn-table-lamp-nickel-plated-opal-white-glass-50437669/"
+    }
+  ]
+}
