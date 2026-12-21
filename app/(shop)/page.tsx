@@ -9,12 +9,7 @@ export default function HomePage() {
     .slice(0, 3);
 
   // 신상품: 최근 등록 순 3개
-  const newProducts = [...mockProducts]
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
-    .slice(0, 3);
+  const newProducts = [...mockProducts].reverse().slice(0, 3);
 
   return (
     <main className="min-h-screen bg-white text-gray-900">
