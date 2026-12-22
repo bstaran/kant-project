@@ -10,7 +10,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import ProductPurchasePanel from "@/components/products/product-purchase-panel";
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import { pool } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getProduct } from "@/lib/products/product-service";
@@ -26,7 +26,7 @@ async function findProductOrNotFound(productId: string): Promise<Product> {
   try {
     return await getProduct(pool, productId);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
+    if (error instanceof ServiceError && error.status === 404) {
       notFound();
     }
     throw error;

@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import {
   addPackageItem,
   clearPackage,
@@ -124,7 +124,7 @@ describe.skipIf(!hasTestDatabase)("자취 패키지 서비스", () => {
         productId: "daiso:1",
         quantity: 2,
       }),
-    ).rejects.toBeInstanceOf(ApiError);
+    ).rejects.toBeInstanceOf(ServiceError);
     await expect(
       removePackageItem(pool, memberId, "daiso:1"),
     ).rejects.toMatchObject({ status: 404 });

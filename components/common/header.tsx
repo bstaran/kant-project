@@ -3,9 +3,22 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth-actions";
 import PackageCountBadge from "@/components/package/package-count-badge";
 import { getSessionUser } from "@/lib/auth";
+import { pool } from "@/lib/db";
+import { getPackage } from "@/lib/package/package-service";
+
+// 개수를 못 읽어도 헤더는 보여야 하므로 실패하면 0으로 둡니다.
+async function getPackageItemCount(memberId: string): Promise<number> {
+  try {
+    return (await getPackage(pool, memberId)).items.length;
+  } catch (error) {
+    console.error("패키지 개수 조회 실패", error);
+    return 0;
+  }
+}
 
 export default async function Header() {
   const user = await getSessionUser();
+  const itemCount = user ? await getPackageItemCount(String(user.id)) : 0;
 
   return (
     <header className="border-b border-gray-200 bg-white">
@@ -44,7 +57,7 @@ export default async function Header() {
                 className="inline-flex items-center text-gray-700 hover:text-gray-900"
               >
                 장바구니
-                <PackageCountBadge />
+                <PackageCountBadge itemCount={itemCount} />
               </Link>
               <span className="font-medium text-gray-900">{user.name}님</span>
               <Link

@@ -1,20 +1,20 @@
 /**
  * 상품 조회 비즈니스 로직 (Supabase product 테이블)
  *
- * - listProducts: 목록/검색/필터/정렬/페이지 (GET /api/products, 메인, 목록, 검색 화면)
- * - getProduct: 상품 1개 (GET /api/products/[id], 상세 화면)
+ * - listProducts: 목록/검색/필터/정렬/페이지 (메인, 목록, 검색 화면)
+ * - getProduct: 상품 1개 (상세 화면)
  *
  * 화면에서 쓰는 모양은 팀 공통 타입 Product(types/product.ts)입니다.
  * DB 컬럼(width_cm, sale_status...)과 이름이 다른 부분은 toProduct 에서 바꿉니다.
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import {
   getCategorySearchValues,
   toProductCategory,
 } from "@/lib/products/product-category";
 
 import type { Queryable } from "@/lib/db-types";
-import type { PaginatedResult } from "@/types/api";
+import type { PaginatedResult } from "@/types/pagination";
 import type {
   Product,
   ProductBrand,
@@ -214,7 +214,7 @@ export async function getProduct(db: Queryable, productId: ProductId): Promise<P
   const row = result.rows[0];
 
   if (!row) {
-    throw new ApiError({
+    throw new ServiceError({
       status: 404,
       code: "PRODUCT_NOT_FOUND",
       message: "상품을 찾을 수 없어요.",

@@ -1,15 +1,40 @@
 /**
  * /admin/orders/[id] 페이지 (관리자 주문 상세)
  *
- * params 가 Promise 라서 Suspense 안에서 await 합니다. ([id] 주문 완료 페이지와 같은 구조)
+ * 서버에서 관리자 확인 후 DB 에서 주문을 읽습니다.
  */
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import AdminOrderDetail from "@/components/admin/admin-order-detail";
+import { getAdminOrder } from "@/lib/admin/admin-order-service";
+import { pool } from "@/lib/db";
+import { requireAdminId } from "@/lib/require-auth";
+import { ServiceError } from "@/lib/service-error";
+import { parseOrderId } from "@/lib/validation/order-input";
+
+async function loadOrder(orderId: string) {
+  try {
+    await requireAdminId();
+    return { order: await getAdminOrder(pool, parseOrderId(orderId)) };
+  } catch (error) {
+    if (error instanceof ServiceError) {
+      return { errorMessage: error.message };
+    }
+    throw error;
+  }
+}
 
 async function AdminOrderDetailContent({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
-  return <AdminOrderDetail orderId={id} />;
+  const result = await loadOrder(id);
+
+  if ("errorMessage" in result) {
+    return <p role="alert" className="text-sm text-red-600">{result.errorMessage}</p>;
+  }
+
+  return <AdminOrderDetail order={result.order} />;
 }
 
 export default function AdminOrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {

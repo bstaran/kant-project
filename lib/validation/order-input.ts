@@ -1,10 +1,10 @@
 /**
- * 주문 / 관리자 주문 API 입력값 검증
+ * 주문 / 관리자 주문 입력값 검증
  *
  * - 주문서(받는 사람, 연락처, 주소, 선택 상품) 검증
  * - URL 의 주문 id, 상태 필터, 페이지 번호 해석
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import { isOrderStatus } from "@/lib/order-status";
 
 import type {
@@ -33,8 +33,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function createValidationError(message: string): ApiError {
-  return new ApiError({ status: 400, code: "VALIDATION_ERROR", message });
+function createValidationError(message: string): ServiceError {
+  return new ServiceError({ status: 400, code: "VALIDATION_ERROR", message });
 }
 
 /**
@@ -87,7 +87,7 @@ function parseProductIds(value: unknown): ProductId[] | null {
 }
 
 /**
- * POST /api/orders (결제하기) body 전체 검증: 받는 사람(50자), 연락처(형식), 주소(255자), 상품 목록
+ * 결제하기 입력값 전체 검증: 받는 사람(50자), 연락처(형식), 주소(255자), 상품 목록
  */
 export function parseCreateOrderInput(body: unknown): CreateOrderInput {
   if (!isRecord(body)) {
@@ -126,7 +126,7 @@ export function parseCreateOrderInput(body: unknown): CreateOrderInput {
  */
 export function parseOrderId(value: string): OrderId {
   if (!/^[1-9]\d{0,18}$/.test(value)) {
-    throw new ApiError({
+    throw new ServiceError({
       status: 404,
       code: "ORDER_NOT_FOUND",
       message: "주문을 찾을 수 없어요.",

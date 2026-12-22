@@ -3,39 +3,25 @@
 /**
  * 주문서 화면 본체 (와이어프레임 6페이지)
  *
- * 1) 주소의 ?items= 에 담긴 상품 id 로, 패키지에서 주문할 상품만 골라 보여 줍니다.
+ * 1) /checkout 페이지(서버)가 DB 에서 골라 넘겨 준 주문 상품을 보여 줍니다.
  * 2) 받는 사람 / 연락처 / 주소를 입력받습니다.
- * 3) 결제하기 → POST /api/orders (모의 결제) → 성공하면 /checkout/complete?orderId=주문id 완료 화면으로 이동
+ * 3) 결제하기 → Server Action (모의 결제) → 성공하면 /checkout/complete?orderId=주문id 완료 화면으로 이동
  *
  * 중복 주문 방지: 결제 요청이 진행되는 동안 버튼을 disabled 로 바꾸고,
  * 아주 빠른 연타까지 막기 위해 useRef 로 한 번 더 잠급니다.
  * (서버도 트랜잭션으로 한 번 더 막기 때문에 이중 안전장치입니다)
  */
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useRef, useState } from "react";
 
-import { getErrorMessage, requestJson } from "@/lib/api-client";
+import { createOrderAction } from "@/app/actions/order-actions";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
 
 import type { FormEvent } from "react";
-import type { OrderDetail } from "@/types/order";
-import type { PackageItem, ShoppingPackage } from "@/types/package";
+import type { PackageItem } from "@/types/package";
 
-import { notifyPackageChanged } from "./package-events";
-
-/**
- * "a,b,c" → ["a", "b", "c"]. 값이 없으면 빈 배열
- */
-function parseSelectedIds(value: string | null): string[] {
-  return (value ?? "").split(",").filter((productId) => productId !== "");
-}
-
-export default function OrderForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const selectedParam = searchParams.get("items");
-  const [items, setItems] = useState<PackageItem[] | null>(null);
+export default function OrderForm({ items }: { items: PackageItem[] }) {
   const [receiverName, setReceiverName] = useState("");
   const [receiverPhone, setReceiverPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
@@ -44,37 +30,17 @@ export default function OrderForm() {
   // NOTE: state 반영 전 빠른 연타까지 막기 위해 ref로 한 번 더 잠급니다.
   const isSubmittingRef = useRef(false);
 
-  useEffect(() => {
-    const selectedIds = parseSelectedIds(selectedParam);
-
-    async function loadItems() {
-      try {
-        const summary = await requestJson<ShoppingPackage>("/api/package");
-        setItems(
-          summary.items.filter((item) =>
-            selectedIds.length === 0 ? true : selectedIds.includes(item.product.id),
-          ),
-        );
-      } catch (error) {
-        setErrorMessage(getErrorMessage(error));
-      }
-    }
-
-    loadItems();
-  }, [selectedParam]);
-
   /**
    * 결제하기 버튼 처리
    * 1) 이미 결제 중이면 무시 (중복 주문 방지)
    * 2) 빈칸 확인 (서버도 다시 검증함)
-   * 3) POST /api/orders → 성공하면 배지 갱신 후 완료 화면으로 이동
-   *    (replace 를 써서 뒤로 가기로 주문서에 돌아와 다시 결제하는 일을 줄임)
+   * 3) 성공하면 Server Action 이 완료 화면으로 이동시킴
    * 4) 실패하면 오류 문구를 보여 주고 버튼을 다시 풀어 줌
    */
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isSubmittingRef.current || !items) {
+    if (isSubmittingRef.current) {
       return;
     }
 
@@ -88,30 +54,25 @@ export default function OrderForm() {
     setErrorMessage("");
 
     try {
-      const order = await requestJson<OrderDetail>("/api/orders", {
-        method: "POST",
-        body: {
-          productIds: items.map((item) => item.product.id),
-          receiverName,
-          receiverPhone,
-          shippingAddress,
-        },
+      const result = await createOrderAction({
+        productIds: items.map((item) => item.product.id),
+        receiverName,
+        receiverPhone,
+        shippingAddress,
       });
-      notifyPackageChanged();
-      router.replace(`/checkout/complete?orderId=${order.id}`);
+
+      if (result && !result.ok) {
+        setErrorMessage(result.message);
+        isSubmittingRef.current = false;
+        setIsSubmitting(false);
+      }
     } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      // 완료 화면 이동(redirect)은 Next.js 가 처리하도록 다시 던집니다.
+      unstable_rethrow(error);
+      setErrorMessage("요청을 처리하지 못했어요.");
       isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
-  }
-
-  if (!items) {
-    return (
-      <p className="py-10 text-center text-gray-500">
-        {errorMessage || "주문 상품을 불러오는 중이에요."}
-      </p>
-    );
   }
 
   if (items.length === 0) {

@@ -6,16 +6,14 @@
  * 상품 상세 화면의 구매 영역(components/products/product-purchase-panel.tsx)에서 씁니다.
  *   <AddToPackageButton productId={product.id} quantity={quantity} isDisabled={isSoldOut} />
  *
- * POST /api/package 로 담고, 성공하면 헤더 배지에 알립니다.
+ * Server Action 으로 DB 에 담습니다. 성공하면 헤더의 개수도 함께 갱신됩니다.
  * 로그인하지 않았으면(401) 로그인 화면으로 보냅니다. (와이어프레임 3페이지 안내 문구)
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { ApiRequestError, getErrorMessage, requestJson } from "@/lib/api-client";
-
-import { notifyPackageChanged } from "./package-events";
+import { addPackageItemAction } from "@/app/actions/package-actions";
 
 interface AddToPackageButtonProps {
   productId: string;
@@ -39,20 +37,18 @@ export default function AddToPackageButton({
     setIsAdded(false);
 
     try {
-      await requestJson("/api/package", {
-        method: "POST",
-        body: { productId, quantity },
-      });
-      notifyPackageChanged();
-      setIsAdded(true);
-      setMessage(`패키지에 ${quantity}개 담았어요.`);
-    } catch (error) {
-      if (error instanceof ApiRequestError && error.status === 401) {
-        router.push("/login");
-        return;
-      }
+      const result = await addPackageItemAction({ productId, quantity });
 
-      setMessage(getErrorMessage(error));
+      if (result.ok) {
+        setIsAdded(true);
+        setMessage(`패키지에 ${quantity}개 담았어요.`);
+      } else if (result.status === 401) {
+        router.push("/login");
+      } else {
+        setMessage(result.message);
+      }
+    } catch {
+      setMessage("요청을 처리하지 못했어요.");
     } finally {
       setIsAdding(false);
     }
