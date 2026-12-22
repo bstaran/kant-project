@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { logoutAction } from "@/app/actions/auth-actions";
+import PackageCountBadge from "@/components/package/package-count-badge";
 import { getSessionUser } from "@/lib/auth";
 
 export default async function Header() {
@@ -20,6 +21,14 @@ export default async function Header() {
 
           {user ? (
             <>
+              {/* 자취 패키지(장바구니) 링크 + 담긴 상품 개수 배지 */}
+              <Link
+                href="/package"
+                className="inline-flex items-center text-gray-700 hover:text-gray-900"
+              >
+                장바구니
+                <PackageCountBadge />
+              </Link>
               <span className="font-medium text-gray-900">{user.name}님</span>
               <Link
                 href="/mypage"
