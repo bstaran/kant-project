@@ -3,16 +3,17 @@
 import { useActionState } from "react";
 import Link from "next/link";
 
-import {
-  loginAction,
-  type AuthFormState,
-} from "@/app/actions/auth-actions";
+import { loginAction, type AuthFormState } from "@/app/actions/auth-actions";
 
 const INITIAL_STATE: AuthFormState = {
   error: null,
 };
 
-export default function LoginForm() {
+type LoginFormProps = {
+  nextPath?: string;
+};
+
+export default function LoginForm({ nextPath }: LoginFormProps) {
   const [state, formAction, isPending] = useActionState(
     loginAction,
     INITIAL_STATE,
@@ -20,6 +21,7 @@ export default function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <input type="hidden" name="next" value={nextPath ?? ""} />
       <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
         이메일
         <input
@@ -42,9 +44,7 @@ export default function LoginForm() {
         />
       </label>
 
-      {state.error && (
-        <p className="text-sm text-red-600">{state.error}</p>
-      )}
+      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
 
       <button
         type="submit"

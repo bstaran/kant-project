@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import type { SessionMember } from "@/types/auth";
 
@@ -62,4 +63,33 @@ export async function getSessionUser(): Promise<SessionMember | null> {
 export async function clearSessionCookie(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE_NAME);
+}
+
+// 일반 회원 전용 보호 페이지 가드
+export async function requireUser(nextPath?: string): Promise<SessionMember> {
+  const user = await getSessionUser();
+
+  if (!user) {
+    const loginUrl = nextPath
+      ? `/login?next=${encodeURIComponent(nextPath)}`
+      : "/login";
+    redirect(loginUrl);
+  }
+
+  return user;
+}
+
+// 관리자 전용 보호 페이지 가드
+export async function requireAdmin(): Promise<SessionMember> {
+  const user = await getSessionUser();
+
+  if (!user) {
+    redirect("/admin/login");
+  }
+
+  if (user.role !== "ADMIN") {
+    redirect("/");
+  }
+
+  return user;
 }
