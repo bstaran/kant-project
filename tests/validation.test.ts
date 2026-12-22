@@ -16,6 +16,7 @@ import {
   parseQuantityInput,
   parseTargetBudgetInput,
 } from "@/lib/validation/package-input";
+import { parseProductFilter } from "@/lib/validation/product-input";
 
 describe("패키지 입력 검증", () => {
   it("수량을 생략하면 1개로 담는다", () => {
@@ -117,5 +118,52 @@ describe("주문 상태 전이 규칙", () => {
     ["CANCELLED", "PAID", false],
   ] as const)("%s → %s : %s", (current, next, expected) => {
     expect(canChangeOrderStatus(current, next)).toBe(expected);
+  });
+});
+
+describe("상품 목록 조건 해석", () => {
+  it("값이 없으면 최신순 1페이지 12개", () => {
+    expect(parseProductFilter({})).toEqual({
+      q: undefined,
+      brand: undefined,
+      category: undefined,
+      w: undefined,
+      d: undefined,
+      h: undefined,
+      sort: "latest",
+      page: 1,
+      limit: 12,
+    });
+  });
+
+  it("올바른 값은 그대로, 이상한 값은 무시한다", () => {
+    expect(
+      parseProductFilter({
+        q: "  수납 ",
+        brand: "이케아",
+        category: "조명",
+        w: "40.5",
+        d: "-3",
+        h: "abc",
+        sort: "popular",
+        page: "2",
+        limit: "999",
+      }),
+    ).toEqual({
+      q: "수납",
+      brand: "이케아",
+      category: "조명",
+      w: 40.5,
+      d: undefined,
+      h: undefined,
+      sort: "popular",
+      page: 2,
+      limit: 48,
+    });
+    expect(parseProductFilter({ brand: "무인양품", category: "가구", sort: "x" })).toMatchObject({
+      brand: undefined,
+      category: undefined,
+      sort: "latest",
+    });
   });
 });
