@@ -1,13 +1,13 @@
 /**
- * 자취 패키지 API 입력값 검증
+ * 자취 패키지 입력값 검증
  *
  * 요청 본문(body)은 사용자가 마음대로 보낼 수 있으므로 타입이 unknown 입니다.
  * 여기서 하나씩 확인해서 올바른 값이면 정리된 값을 돌려주고,
- * 틀리면 400(VALIDATION_ERROR) ApiError 를 던집니다.
+ * 틀리면 400(VALIDATION_ERROR) ServiceError 를 던집니다.
  *
  * 검증 로직을 라우트 밖으로 뺀 이유: DB 없이도 단위 테스트를 할 수 있게 하려고요.
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 
 import type { ProductId } from "@/types/product";
 
@@ -30,8 +30,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function createValidationError(message: string): ApiError {
-  return new ApiError({ status: 400, code: "VALIDATION_ERROR", message });
+function createValidationError(message: string): ServiceError {
+  return new ServiceError({ status: 400, code: "VALIDATION_ERROR", message });
 }
 
 /**
@@ -64,7 +64,7 @@ export function parseProductId(value: unknown): ProductId {
 }
 
 /**
- * POST /api/package (담기) body 검증. 수량을 보내지 않으면 1개로 처리합니다.
+ * 담기 입력값 검증. 수량을 보내지 않으면 1개로 처리합니다.
  */
 export function parseAddPackageItemInput(body: unknown): PackageItemInput {
   if (!isRecord(body)) {
@@ -79,7 +79,7 @@ export function parseAddPackageItemInput(body: unknown): PackageItemInput {
 }
 
 /**
- * PATCH /api/package/[itemId] (수량 변경) body 검증
+ * 수량 변경 입력값 검증
  */
 export function parseQuantityInput(body: unknown): number {
   if (!isRecord(body)) {
@@ -90,7 +90,7 @@ export function parseQuantityInput(body: unknown): number {
 }
 
 /**
- * PATCH /api/package (목표 예산) body 검증.
+ * 목표 예산 입력값 검증.
  * 0 이상 1억 이하 정수 또는 null(예산 지우기)만 통과합니다.
  */
 export function parseTargetBudgetInput(body: unknown): number | null {

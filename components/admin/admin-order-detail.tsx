@@ -7,11 +7,12 @@
  * - 주문 상태 변경: 현재 상태에서 갈 수 있는 상태만 셀렉트 박스에 보여 줍니다.
  *   (규칙은 lib/order-status.ts 의 getNextOrderStatuses)
  * - 취소를 고르면 확인창을 띄우고, 서버에서 재고를 복구합니다.
+ * - 주문 데이터는 상세 페이지(서버)가 DB 에서 읽어 넘기고, 상태 변경은 Server Action 입니다.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { getErrorMessage, requestJson } from "@/lib/api-client";
+import { changeOrderStatusAction } from "@/app/actions/admin-order-actions";
 import { formatPrice } from "@/lib/format";
 import { formatDate, formatOrderNumber } from "@/lib/format-order";
 import { getNextOrderStatuses, ORDER_STATUS_LABELS } from "@/lib/order-status";
@@ -19,31 +20,13 @@ import { getNextOrderStatuses, ORDER_STATUS_LABELS } from "@/lib/order-status";
 import type { AdminOrderDetail } from "@/types/admin";
 import type { OrderStatus } from "@/types/order";
 
-interface AdminOrderDetailProps {
-  orderId: string;
-}
-
-export default function AdminOrderDetail({ orderId }: AdminOrderDetailProps) {
-  const [order, setOrder] = useState<AdminOrderDetail | null>(null);
+export default function AdminOrderDetail({ order }: { order: AdminOrderDetail }) {
   const [nextStatus, setNextStatus] = useState<OrderStatus | "">("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const orderUrl = `/api/admin/orders/${encodeURIComponent(orderId)}`;
-
-  useEffect(() => {
-    async function loadOrder() {
-      try {
-        setOrder(await requestJson<AdminOrderDetail>(orderUrl));
-      } catch (error) {
-        setErrorMessage(getErrorMessage(error));
-      }
-    }
-
-    loadOrder();
-  }, [orderUrl]);
 
   /**
-   * 상태 저장: 취소는 되돌릴 수 없어서 확인창을 띄우고, 성공하면 서버가 준 최신 주문으로 화면을 바꿉니다.
+   * 상태 저장: 취소는 되돌릴 수 없어서 확인창을 띄우고, 성공하면 서버가 최신 주문으로 화면을 다시 그립니다.
    */
   async function handleStatusSave() {
     if (!nextStatus) {
@@ -58,24 +41,17 @@ export default function AdminOrderDetail({ orderId }: AdminOrderDetailProps) {
     setErrorMessage("");
 
     try {
-      setOrder(
-        await requestJson<AdminOrderDetail>(orderUrl, {
-          method: "PATCH",
-          body: { status: nextStatus },
-        }),
-      );
-      setNextStatus("");
-    } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      const result = await changeOrderStatusAction(order.id, nextStatus);
+      if (result.ok) {
+        setNextStatus("");
+      } else {
+        setErrorMessage(result.message);
+      }
+    } catch {
+      setErrorMessage("요청을 처리하지 못했어요.");
     } finally {
       setIsSaving(false);
     }
-  }
-
-  if (!order) {
-    return (
-      <p className="py-10 text-gray-500">{errorMessage || "주문을 불러오는 중이에요."}</p>
-    );
   }
 
   const nextStatuses = getNextOrderStatuses(order.status);

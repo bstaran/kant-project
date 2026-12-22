@@ -5,7 +5,7 @@
  * "주문 1건 + 구성 상품 목록 + 주문자"를 읽는 쿼리를 여기 한 곳에 모았습니다.
  * 돌려주는 모양은 팀 공통 타입 AdminOrderDetail(types/admin.ts)입니다.
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 
 import type { Queryable } from "@/lib/db-types";
 import type { AdminOrderDetail } from "@/types/admin";
@@ -35,8 +35,8 @@ interface OrderItemRow {
 /**
  * 주문이 없거나 볼 권한이 없을 때 쓰는 404 오류
  */
-export function createOrderNotFoundError(): ApiError {
-  return new ApiError({
+export function createOrderNotFoundError(): ServiceError {
+  return new ServiceError({
     status: 404,
     code: "ORDER_NOT_FOUND",
     message: "주문을 찾을 수 없어요.",

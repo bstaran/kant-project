@@ -9,7 +9,7 @@
  *   5) 주문한 상품을 패키지에서 삭제
  * 중간에 하나라도 실패하면 ROLLBACK 되어 전부 원래대로 돌아갑니다.
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import { withTransaction } from "@/lib/db-types";
 import {
   createOrderNotFoundError,
@@ -71,7 +71,7 @@ function createStockShortageMessage(shortages: StockShortage[]): string {
 }
 
 /**
- * 모의 결제 = 주문 생성 (POST /api/orders). 자세한 순서는 파일 맨 위 설명 참고.
+ * 모의 결제 = 주문 생성. 자세한 순서는 파일 맨 위 설명 참고.
  * 성공하면 방금 만든 주문(구성 상품 포함)을 돌려줍니다.
  */
 export async function createOrder(
@@ -95,7 +95,7 @@ export async function createOrder(
     const lines = lineResult.rows;
 
     if (lines.length === 0) {
-      throw new ApiError({
+      throw new ServiceError({
         status: 409,
         code: "PACKAGE_EMPTY",
         message: "주문할 상품이 패키지에 없어요.",
@@ -104,7 +104,7 @@ export async function createOrder(
 
     // 고른 상품 중 일부가 그사이 패키지에서 빠졌다면(다른 탭에서 삭제, 이미 결제 등) 주문하지 않습니다.
     if (input.productIds !== null && lines.length !== input.productIds.length) {
-      throw new ApiError({
+      throw new ServiceError({
         status: 409,
         code: "PACKAGE_CHANGED",
         message: "패키지 구성이 바뀌었어요. 패키지를 다시 확인해 주세요.",
@@ -114,7 +114,7 @@ export async function createOrder(
     const shortages = findStockShortages(lines);
 
     if (shortages.length > 0) {
-      throw new ApiError({
+      throw new ServiceError({
         status: 409,
         code: "OUT_OF_STOCK",
         message: createStockShortageMessage(shortages),
@@ -177,7 +177,7 @@ export async function createOrder(
 }
 
 /**
- * 회원 본인 주문 조회 (GET /api/orders/[id], 주문 완료 화면)
+ * 회원 본인 주문 조회 (주문 완료 화면)
  * 다른 회원의 주문은 존재 여부도 드러내지 않도록 404로 응답합니다.
  */
 export async function getMemberOrder(

@@ -5,7 +5,7 @@
  * - 주문 상세: 패키지 구성, 수량, 결제 금액
  * - 상태 변경: 결제완료 → 배송중 → 배송완료, 또는 결제완료에서 취소(재고 복구)
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import { withTransaction } from "@/lib/db-types";
 import { canChangeOrderStatus, ORDER_STATUS_LABELS } from "@/lib/order-status";
 import {
@@ -15,7 +15,7 @@ import {
 
 import type { DbPool, Queryable } from "@/lib/db-types";
 import type { AdminOrderDetail } from "@/types/admin";
-import type { PaginatedResult } from "@/types/api";
+import type { PaginatedResult } from "@/types/pagination";
 import type { Member } from "@/types/member";
 import type { OrderId, OrderStatus, OrderSummary } from "@/types/order";
 
@@ -35,7 +35,7 @@ interface AdminOrderListRow {
 }
 
 /**
- * 관리자 주문 목록 (GET /api/admin/orders)
+ * 관리자 주문 목록
  * - status 가 null 이면 전체, 아니면 그 상태만 ("$1 IS NULL OR status = $1" 한 줄로 두 경우 처리)
  * - 최신 주문이 위로 오게 정렬, LIMIT/OFFSET 으로 페이지 나누기
  * - COUNT(*) OVER () 로 페이지와 상관없는 전체 개수를 같은 쿼리에서 함께 구함
@@ -86,7 +86,7 @@ export async function listAdminOrders(
 }
 
 /**
- * 관리자 주문 상세 (GET /api/admin/orders/[id]). 관리자는 모든 회원의 주문을 볼 수 있습니다.
+ * 관리자 주문 상세. 관리자는 모든 회원의 주문을 볼 수 있습니다.
  */
 export async function getAdminOrder(
   db: Queryable,
@@ -102,7 +102,7 @@ export async function getAdminOrder(
 }
 
 /**
- * 주문 상태 변경 / 취소 (PATCH /api/admin/orders/[id])
+ * 주문 상태 변경 / 취소
  * 1) 주문 행을 잠그고(FOR UPDATE) 현재 상태 읽기 → 관리자 두 명이 동시에 바꿔도 꼬이지 않음
  * 2) 상태 전이 규칙(lib/order-status.ts)에 맞지 않으면 409
  * 3) 취소면 order_item 수량만큼 상품 재고를 다시 더함
@@ -125,7 +125,7 @@ export async function changeOrderStatus(
     }
 
     if (!canChangeOrderStatus(order.status, nextStatus)) {
-      throw new ApiError({
+      throw new ServiceError({
         status: 409,
         code: "INVALID_STATUS_TRANSITION",
         message: `${ORDER_STATUS_LABELS[order.status]} 상태에서는 ${

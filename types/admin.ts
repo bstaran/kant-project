@@ -1,4 +1,4 @@
-import type { PaginationParams } from "./api";
+import type { PaginationParams } from "./pagination";
 import type { Member } from "./member";
 import type { OrderDetail, OrderStatus, OrderSummary } from "./order";
 import type { ProductBrand, ProductCategory } from "./product";
@@ -49,7 +49,7 @@ export type BrandComparison = {
   averageRating: number | null;
 };
 
-// GET /api/admin/analytics에서 집계 결과가 없는 항목은 빈 배열로 반환한다.
+// 관리자 통계에서 집계 결과가 없는 항목은 빈 배열로 반환한다.
 export type AdminAnalytics = {
   dailySales: DailySales[];
   categorySales: CategorySales[];

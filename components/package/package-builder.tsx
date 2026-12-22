@@ -3,74 +3,51 @@
 /**
  * 장바구니(자취 패키지) 화면의 본체 (와이어프레임 5페이지)
  *
- * 할 수 있는 일
- * - 목표 예산 입력 후 저장           → PATCH  /api/package
- * - 수량 -, + 버튼                   → PATCH  /api/package/[상품id]
- * - 개별 삭제                        → DELETE /api/package/[상품id]
- * - 전체 비우기                      → DELETE /api/package
- * - 체크박스로 주문할 상품 고르기 → 주문하기 → /checkout?items=선택한상품id들
- *
- * 변경 요청이 끝날 때마다 목록을 다시 불러오므로 합계와 예산 게이지가 바로 갱신됩니다.
+ * 패키지 내용은 /package 페이지(서버)가 DB 에서 읽어 summary 로 넘겨 줍니다.
+ * 예산 저장, 수량 변경, 삭제, 비우기는 Server Action 으로 처리하며
+ * 처리 후 서버가 화면을 다시 그려 합계와 예산 게이지가 갱신됩니다.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { getErrorMessage, requestJson } from "@/lib/api-client";
+import {
+  clearPackageAction,
+  removePackageItemAction,
+  updateQuantityAction,
+  updateTargetBudgetAction,
+} from "@/app/actions/package-actions";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
 import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
 
+import type { ActionResult } from "@/types/action";
 import type { ShoppingPackage } from "@/types/package";
 
 import BudgetGauge from "./budget-gauge";
-import { notifyPackageChanged } from "./package-events";
 
-export default function PackageBuilder() {
+export default function PackageBuilder({ summary }: { summary: ShoppingPackage }) {
   const router = useRouter();
-  const [summary, setSummary] = useState<ShoppingPackage | null>(null);
-  const [budgetInput, setBudgetInput] = useState("");
+  const [budgetInput, setBudgetInput] = useState(summary.targetBudget?.toString() ?? "");
   // 체크 해제한 상품만 기억해 새로 담은 상품은 기본으로 선택되게 합니다.
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   const [errorMessage, setErrorMessage] = useState("");
   const [isBusy, setIsBusy] = useState(false);
 
   /**
-   * 서버에서 받은 최신 패키지로 화면 상태를 바꿉니다. (예산 입력칸도 저장된 값으로 맞춤)
+   * 변경 공통 처리: 버튼 잠금 → 실행 → 실패하면 이유 표시
    */
-  function applySummary(nextSummary: ShoppingPackage) {
-    setSummary(nextSummary);
-    setBudgetInput(nextSummary.targetBudget?.toString() ?? "");
-  }
-
-  useEffect(() => {
-    async function loadInitialPackage() {
-      try {
-        const nextSummary = await requestJson<ShoppingPackage>("/api/package");
-        setSummary(nextSummary);
-        setBudgetInput(nextSummary.targetBudget?.toString() ?? "");
-      } catch (error) {
-        setErrorMessage(getErrorMessage(error));
-      }
-    }
-
-    loadInitialPackage();
-  }, []);
-
-  /**
-   * 변경 요청 공통 처리: 버튼 잠금 → 요청 → 목록 다시 불러오기(합계/게이지 갱신) → 헤더 배지에 알림.
-   * 실패하면 서버 메시지를 화면에 보여 줍니다.
-   */
-  async function runChange(change: () => Promise<unknown>) {
+  async function runChange(change: () => Promise<ActionResult<unknown>>) {
     setIsBusy(true);
     setErrorMessage("");
 
     try {
-      await change();
-      applySummary(await requestJson<ShoppingPackage>("/api/package"));
-      notifyPackageChanged();
-    } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      const result = await change();
+      if (!result.ok) {
+        setErrorMessage(result.message);
+      }
+    } catch {
+      setErrorMessage("요청을 처리하지 못했어요.");
     } finally {
       setIsBusy(false);
     }
@@ -83,32 +60,21 @@ export default function PackageBuilder() {
     const trimmed = budgetInput.replaceAll(",", "").trim();
     const targetBudget = trimmed === "" ? null : Number(trimmed);
 
-    runChange(() =>
-      requestJson("/api/package", { method: "PATCH", body: { targetBudget } }),
-    );
+    runChange(async () => {
+      const result = await updateTargetBudgetAction(targetBudget);
+      if (result.ok) {
+        setBudgetInput(result.data?.toString() ?? "");
+      }
+      return result;
+    });
   }
 
-  /**
-   * - / + 버튼: 바뀐 수량을 서버에 저장
-   */
   function handleQuantityChange(productId: string, quantity: number) {
-    runChange(() =>
-      requestJson(`/api/package/${encodeURIComponent(productId)}`, {
-        method: "PATCH",
-        body: { quantity },
-      }),
-    );
+    runChange(() => updateQuantityAction(productId, quantity));
   }
 
-  /**
-   * 삭제 버튼: 상품 한 개 빼기
-   */
   function handleItemRemove(productId: string) {
-    runChange(() =>
-      requestJson(`/api/package/${encodeURIComponent(productId)}`, {
-        method: "DELETE",
-      }),
-    );
+    runChange(() => removePackageItemAction(productId));
   }
 
   /**
@@ -119,7 +85,7 @@ export default function PackageBuilder() {
       return;
     }
 
-    runChange(() => requestJson("/api/package", { method: "DELETE" }));
+    runChange(clearPackageAction);
   }
 
   /**
@@ -142,15 +108,7 @@ export default function PackageBuilder() {
    */
   function handleCheckAllToggle(isChecked: boolean) {
     setUncheckedIds(
-      isChecked ? new Set() : new Set(summary?.items.map((item) => item.product.id)),
-    );
-  }
-
-  if (!summary) {
-    return (
-      <p className="py-10 text-center text-gray-500">
-        {errorMessage || "패키지를 불러오는 중이에요."}
-      </p>
+      isChecked ? new Set() : new Set(summary.items.map((item) => item.product.id)),
     );
   }
 

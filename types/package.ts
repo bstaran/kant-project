@@ -40,7 +40,7 @@ export type CreateRecommendedPackageRequest = {
   items: { productId: ProductId; quantity: number }[];
 };
 
-// PATCH /api/admin/recommended-packages에는 동적 경로가 없어 본문으로 대상을 지정한다.
+// 수정 대상은 id 로 지정한다.
 export type UpdateRecommendedPackageRequest = Pick<RecommendedPackage, "id"> &
   (
     | { name: string; items?: CreateRecommendedPackageRequest["items"] }

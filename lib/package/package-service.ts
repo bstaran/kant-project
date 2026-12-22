@@ -8,7 +8,7 @@
  * 목표 예산은 member.target_budget 컬럼에 저장합니다.
  * 합계와 예산 게이지 퍼센트는 저장하지 않고 조회할 때마다 계산합니다(항상 최신 값).
  */
-import { ApiError } from "@/lib/api-error";
+import { ServiceError } from "@/lib/service-error";
 import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
 
 import type { Queryable } from "@/lib/db-types";
@@ -33,8 +33,8 @@ interface PackageItemRow {
 /**
  * 패키지에 없는 상품을 수정/삭제하려 할 때 쓰는 404 오류
  */
-function createPackageItemNotFoundError(): ApiError {
-  return new ApiError({
+function createPackageItemNotFoundError(): ServiceError {
+  return new ServiceError({
     status: 404,
     code: "PACKAGE_ITEM_NOT_FOUND",
     message: "패키지에 담긴 상품이 아니에요.",
@@ -60,7 +60,7 @@ function toPackageItem(row: PackageItemRow): PackageItem {
 }
 
 /**
- * 내 패키지 조회 (GET /api/package)
+ * 내 패키지 조회
  * 1) package 와 product 를 JOIN 해서 상품명/가격/이미지/재고까지 한 번에 읽고, 담은 순서대로 정렬
  * 2) member.target_budget 으로 목표 예산 읽기
  * 3) 합계 금액(가격 × 수량의 합)을 계산해서 함께 돌려줌 (팀 공통 ShoppingPackage 모양)
@@ -96,7 +96,7 @@ export async function getPackage(
 }
 
 /**
- * 상품 담기 (POST /api/package)
+ * 상품 담기
  * 1) 상품이 있는지, 판매 중(ON_SALE)인지 확인 → 없으면 404, 품절이면 409
  * 2) INSERT ... ON CONFLICT: 처음 담는 상품이면 새 줄을 만들고,
  *    이미 담긴 상품이면(기본키 충돌) 기존 수량 + 새 수량으로 UPDATE
@@ -114,7 +114,7 @@ export async function addPackageItem(
   const product = productResult.rows[0];
 
   if (!product) {
-    throw new ApiError({
+    throw new ServiceError({
       status: 404,
       code: "PRODUCT_NOT_FOUND",
       message: "상품을 찾을 수 없어요.",
@@ -122,7 +122,7 @@ export async function addPackageItem(
   }
 
   if (product.sale_status !== "ON_SALE") {
-    throw new ApiError({
+    throw new ServiceError({
       status: 409,
       code: "PRODUCT_NOT_ON_SALE",
       message: "판매 중인 상품이 아니에요.",
@@ -142,7 +142,7 @@ export async function addPackageItem(
   const row = upsertResult.rows[0];
 
   if (!row) {
-    throw new ApiError({
+    throw new ServiceError({
       status: 409,
       code: "QUANTITY_LIMIT_EXCEEDED",
       message: `한 상품은 최대 ${MAX_ITEM_QUANTITY}개까지 담을 수 있어요.`,
@@ -153,7 +153,7 @@ export async function addPackageItem(
 }
 
 /**
- * 수량 변경 (PATCH /api/package/[itemId]): 수량을 "더하기"가 아니라 보낸 값으로 "바꾸기". 담겨 있지 않으면 404
+ * 수량 변경: 수량을 "더하기"가 아니라 보낸 값으로 "바꾸기". 담겨 있지 않으면 404
  */
 export async function updatePackageItemQuantity(
   db: Queryable,
@@ -175,7 +175,7 @@ export async function updatePackageItemQuantity(
 }
 
 /**
- * 개별 삭제 (DELETE /api/package/[itemId]). 지운 행이 0개면 담겨 있지 않던 상품이므로 404
+ * 개별 삭제. 지운 행이 0개면 담겨 있지 않던 상품이므로 404
  */
 export async function removePackageItem(
   db: Queryable,
@@ -193,7 +193,7 @@ export async function removePackageItem(
 }
 
 /**
- * 전체 비우기 (DELETE /api/package). 지운 상품 종류 수를 돌려줍니다. 다른 회원 패키지는 member_id 조건으로 보호됩니다.
+ * 전체 비우기. 지운 상품 종류 수를 돌려줍니다. 다른 회원 패키지는 member_id 조건으로 보호됩니다.
  */
 export async function clearPackage(
   db: Queryable,
@@ -207,7 +207,7 @@ export async function clearPackage(
 }
 
 /**
- * 목표 예산 저장 (PATCH /api/package). member 테이블의 target_budget 컬럼을 바꿉니다. null 이면 예산 미설정.
+ * 목표 예산 저장. member 테이블의 target_budget 컬럼을 바꿉니다. null 이면 예산 미설정.
  */
 export async function updateTargetBudget(
   db: Queryable,
@@ -220,7 +220,7 @@ export async function updateTargetBudget(
   );
 
   if (result.rowCount === 0) {
-    throw new ApiError({
+    throw new ServiceError({
       status: 404,
       code: "MEMBER_NOT_FOUND",
       message: "회원 정보를 찾을 수 없어요.",

@@ -1,47 +1,16 @@
-"use client";
-
 /**
  * 주문 완료 화면 본체 (와이어프레임 7페이지)
  *
- * GET /api/orders/[id] 로 주문을 읽어 주문번호, 구성 상품, 결제 금액을 보여 줍니다.
+ * 주문번호, 구성 상품, 결제 금액을 보여 줍니다. 데이터는 완료 페이지(서버)가 DB 에서 읽어 넘깁니다.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-import { getErrorMessage, requestJson } from "@/lib/api-client";
 import { formatPrice } from "@/lib/format";
 import { formatOrderNumber } from "@/lib/format-order";
 
 import type { OrderDetail } from "@/types/order";
 
-interface OrderCompleteProps {
-  orderId: string;
-}
-
-export default function OrderComplete({ orderId }: OrderCompleteProps) {
-  const [order, setOrder] = useState<OrderDetail | null>(null);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  useEffect(() => {
-    async function loadOrder() {
-      try {
-        setOrder(await requestJson<OrderDetail>(`/api/orders/${encodeURIComponent(orderId)}`));
-      } catch (error) {
-        setErrorMessage(getErrorMessage(error));
-      }
-    }
-
-    loadOrder();
-  }, [orderId]);
-
-  if (!order) {
-    return (
-      <p className="py-10 text-center text-gray-500">
-        {errorMessage || "주문 정보를 불러오는 중이에요."}
-      </p>
-    );
-  }
-
+export default function OrderComplete({ order }: { order: OrderDetail }) {
   return (
     <section className="mx-auto max-w-md rounded-md border border-gray-300 p-8">
       <h1 className="text-2xl font-bold">주문이 완료되었어요</h1>
