@@ -14,6 +14,23 @@ export default async function Header() {
           자취 패키지
         </Link>
 
+        {/* 상품 검색: /search?q=검색어 로 이동 */}
+        <form action="/search" role="search" className="mx-4 hidden flex-1 gap-2 sm:flex">
+          <input
+            name="q"
+            placeholder="상품 검색"
+            aria-label="상품 검색"
+            maxLength={50}
+            className="w-full max-w-xs rounded border border-gray-300 px-3 py-1 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            검색
+          </button>
+        </form>
+
         <nav className="flex items-center gap-4 text-sm">
           <Link href="/products" className="text-gray-700 hover:text-gray-900">
             상품 목록
