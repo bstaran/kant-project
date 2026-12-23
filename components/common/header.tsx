@@ -28,7 +28,11 @@ export default async function Header() {
         </Link>
 
         {/* 상품 검색: /search?q=검색어 로 이동 */}
-        <form action="/search" role="search" className="mx-4 hidden flex-1 gap-2 sm:flex">
+        <form
+          action="/search"
+          role="search"
+          className="mx-4 hidden flex-1 gap-2 sm:flex"
+        >
           <input
             name="q"
             placeholder="상품 검색"
@@ -66,6 +70,14 @@ export default async function Header() {
               >
                 마이페이지
               </Link>
+              {user?.role === "ADMIN" && (
+                <Link
+                  href="/admin/products"
+                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
+                >
+                  관리자 페이지
+                </Link>
+              )}
               <form action={logoutAction}>
                 <button
                   type="submit"
@@ -77,10 +89,7 @@ export default async function Header() {
             </>
           ) : (
             <>
-              <Link
-                href="/login"
-                className="text-gray-700 hover:text-gray-900"
-              >
+              <Link href="/login" className="text-gray-700 hover:text-gray-900">
                 로그인
               </Link>
               <Link
