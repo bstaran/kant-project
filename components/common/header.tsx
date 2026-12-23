@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { logoutAction } from "@/app/actions/auth-actions";
 import PackageCountBadge from "@/components/package/package-count-badge";
+import LoginLink from "@/components/common/login-link";
 import { getSessionUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
 import { getPackage } from "@/lib/package/package-service";
@@ -28,7 +29,11 @@ export default async function Header() {
         </Link>
 
         {/* 상품 검색: /search?q=검색어 로 이동 */}
-        <form action="/search" role="search" className="mx-4 hidden flex-1 gap-2 sm:flex">
+        <form
+          action="/search"
+          role="search"
+          className="mx-4 hidden flex-1 gap-2 sm:flex"
+        >
           <input
             name="q"
             placeholder="상품 검색"
@@ -77,12 +82,7 @@ export default async function Header() {
             </>
           ) : (
             <>
-              <Link
-                href="/login"
-                className="text-gray-700 hover:text-gray-900"
-              >
-                로그인
-              </Link>
+              <LoginLink />
               <Link
                 href="/signup"
                 className="rounded bg-gray-900 px-3 py-1 text-white hover:bg-gray-800"

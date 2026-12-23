@@ -7,7 +7,9 @@ type LoginPageProps = {
 
 async function LoginFormSection({ searchParams }: LoginPageProps) {
   const { next } = await searchParams;
-  return <LoginForm nextPath={next} />;
+  const safeNext = next && next.startsWith("/") ? next : "/";
+
+  return <LoginForm next={safeNext} />;
 }
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
