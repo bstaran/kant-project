@@ -3,10 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 
-import {
-  signupAction,
-  type AuthFormState,
-} from "@/app/actions/auth-actions";
+import { signupAction, type AuthFormState } from "@/app/actions/auth-actions";
 
 const INITIAL_STATE: AuthFormState = {
   error: null,
@@ -64,9 +61,30 @@ export default function SignupForm() {
         />
       </label>
 
-      {state.error && (
-        <p className="text-sm text-red-600">{state.error}</p>
-      )}
+      {/* 추가: 전화번호 (필수 입력으로 받으려면 required 추가) */}
+      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
+        전화번호
+        <input
+          type="tel"
+          name="phone"
+          placeholder="01012345678 (- 없이 숫자만 입력)"
+          inputMode="numeric"
+          className="rounded border border-gray-300 px-3 py-2 text-sm"
+        />
+      </label>
+
+      {/* 추가: 주소 */}
+      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
+        주소
+        <input
+          type="text"
+          name="address"
+          placeholder="서울특별시 강남구 ..."
+          className="rounded border border-gray-300 px-3 py-2 text-sm"
+        />
+      </label>
+
+      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
 
       <button
         type="submit"
