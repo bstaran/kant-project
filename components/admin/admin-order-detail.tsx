@@ -13,16 +13,19 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { changeOrderStatusAction } from "@/app/actions/admin-order-actions";
+import OrderStatusBadge from "@/components/admin/order-status-badge";
 import { formatPrice } from "@/lib/format";
 import { formatDate, formatOrderNumber } from "@/lib/format-order";
 import { getNextOrderStatuses, ORDER_STATUS_LABELS } from "@/lib/order-status";
 
+import type { ReactNode } from "react";
 import type { AdminOrderDetail } from "@/types/admin";
 import type { OrderStatus } from "@/types/order";
 
 export default function AdminOrderDetail({ order }: { order: AdminOrderDetail }) {
   const [nextStatus, setNextStatus] = useState<OrderStatus | "">("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   /**
@@ -39,11 +42,14 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
 
     setIsSaving(true);
     setErrorMessage("");
+    setSuccessMessage("");
 
     try {
       const result = await changeOrderStatusAction(order.id, nextStatus);
+      // 실패해도 다른 관리자가 먼저 바꾼 경우일 수 있어, 옛 상태 기준으로 고른 값은 비웁니다.
+      setNextStatus("");
       if (result.ok) {
-        setNextStatus("");
+        setSuccessMessage(`주문을 "${ORDER_STATUS_LABELS[nextStatus]}" 상태로 바꿨어요.`);
       } else {
         setErrorMessage(result.message);
       }
@@ -55,7 +61,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
   }
 
   const nextStatuses = getNextOrderStatuses(order.status);
-  const infoRows: [string, string][] = [
+  const infoRows: [string, ReactNode][] = [
     ["주문번호", formatOrderNumber(order.id)],
     ["주문일", formatDate(order.orderedAt)],
     ["주문자", `${order.member.name} (${order.member.email})`],
@@ -63,7 +69,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
     ["받는 사람", order.receiverName],
     ["연락처", order.receiverPhone],
     ["주소", order.shippingAddress],
-    ["현재 상태", ORDER_STATUS_LABELS[order.status]],
+    ["현재 상태", <OrderStatusBadge key="status" status={order.status} />],
   ];
 
   return (
@@ -138,7 +144,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
             disabled={!nextStatus || isSaving}
             className="rounded bg-gray-800 px-5 py-2 text-sm text-white disabled:opacity-50"
           >
-            상태 저장
+            {isSaving ? "저장 중..." : "상태 저장"}
           </button>
         </div>
       )}
@@ -146,6 +152,11 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
         결제완료 → 배송중 → 배송완료 순서, 또는 결제완료 상태에서 취소
       </p>
 
+      {successMessage && (
+        <p role="status" className="mt-4 text-sm text-green-700">
+          {successMessage}
+        </p>
+      )}
       {errorMessage && (
         <p role="alert" className="mt-4 text-sm text-red-600">
           {errorMessage}

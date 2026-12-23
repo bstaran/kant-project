@@ -25,6 +25,7 @@ vi.mock("@/lib/admin/admin-order-service", () => ({
   changeOrderStatus: vi.fn(),
 }));
 
+const cache = await import("next/cache");
 const auth = await import("@/lib/require-auth");
 const packageService = await import("@/lib/package/package-service");
 const adminService = await import("@/lib/admin/admin-order-service");
@@ -81,5 +82,29 @@ describe("Server Action", () => {
 
     expect(result).toMatchObject({ ok: false, status: 403 });
     expect(adminService.changeOrderStatus).not.toHaveBeenCalled();
+    expect(cache.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("주문 상태를 바꾸면 관리자 주문 화면을 갱신한다", async () => {
+    const result = await adminActions.changeOrderStatusAction("1", "SHIPPING");
+
+    expect(result).toEqual({ ok: true, data: null });
+    expect(adminService.changeOrderStatus).toHaveBeenCalledWith({}, "1", "SHIPPING");
+    expect(cache.revalidatePath).toHaveBeenCalledWith("/admin/orders", "layout");
+  });
+
+  it("다른 관리자가 먼저 바꿔 실패하면(409) 화면을 최신 상태로 갱신한다", async () => {
+    vi.mocked(adminService.changeOrderStatus).mockRejectedValue(
+      new ServiceError({
+        status: 409,
+        code: "INVALID_STATUS_TRANSITION",
+        message: "바꿀 수 없어요.",
+      }),
+    );
+
+    const result = await adminActions.changeOrderStatusAction("1", "CANCELLED");
+
+    expect(result).toMatchObject({ ok: false, status: 409 });
+    expect(cache.revalidatePath).toHaveBeenCalledWith("/admin/orders", "layout");
   });
 });
