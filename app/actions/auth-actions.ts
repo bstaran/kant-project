@@ -67,6 +67,10 @@ export async function loginAction(
 ): Promise<AuthFormState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  // ✅ 여기(loginAction 안)로 이동!
+  const rawNext = String(formData.get("next") ?? "").trim();
+  const safeNext =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
 
   if (!email || !password) {
     return { error: "이메일과 비밀번호를 모두 입력해 주세요." };
@@ -98,7 +102,7 @@ export async function loginAction(
   });
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(safeNext);
 }
 
 // 로그아웃
