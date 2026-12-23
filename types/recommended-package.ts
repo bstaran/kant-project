@@ -1,7 +1,7 @@
-import type { Product } from "@/types/product";
+import type { Product, ProductId } from "@/types/product";
 
 export interface RecommendedPackageItem {
-  productId: number;
+  productId: ProductId;
   quantity: number;
 }
 

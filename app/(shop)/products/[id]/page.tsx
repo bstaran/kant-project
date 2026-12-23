@@ -1,47 +1,60 @@
+/**
+ * 상품 상세 페이지 /products/[id] (와이어프레임 3페이지)
+ *
+ * 이미지, 브랜드, 품번, 가격, 평점, 치수(cm), 판매 상태와 재고, 수량 선택 + 장바구니 담기, 설명을 보여 줍니다.
+ * 상품 id 에 ":" 가 있어 주소에서는 인코딩된 값(daiso%3A1024076)으로 들어오므로 decode 해서 씁니다.
+ */
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-import AddToPackageButton from "@/components/products/add-to-package-button";
+import ProductPurchasePanel from "@/components/products/product-purchase-panel";
+import { ServiceError } from "@/lib/service-error";
+import { pool } from "@/lib/db";
+import { formatPrice } from "@/lib/format";
+import { getProduct } from "@/lib/products/product-service";
 
-import { mockProducts } from "@/lib/mock-products";
+import type { Product } from "@/types/product";
 
-interface ProductDetailPageProps {
-  params: Promise<{
-    id: string;
-  }>;
+function formatDimension(value: number | null): string {
+  return value === null ? "-" : String(value);
 }
 
-export default async function ProductDetailPage({
-  params,
-}: ProductDetailPageProps) {
+// 없는 상품이면 Next.js 404 화면(app/not-found.tsx)을 보여 줍니다.
+async function findProductOrNotFound(productId: string): Promise<Product> {
+  try {
+    return await getProduct(pool, productId);
+  } catch (error) {
+    if (error instanceof ServiceError && error.status === 404) {
+      notFound();
+    }
+    throw error;
+  }
+}
+
+async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
-  const productId = Number(id);
-
-  if (!/^\d+$/.test(id) || !Number.isSafeInteger(productId) || productId <= 0) {
-    notFound();
-  }
-
-  const product = mockProducts.find((item) => item.id === productId);
-
-  if (!product) {
-    notFound();
-  }
-
+  const product = await findProductOrNotFound(decodeURIComponent(id));
   const isSoldOut = product.status === "SOLD_OUT" || product.stock <= 0;
 
+  const infoRows: [string, string][] = [
+    ["평점", product.rating === null ? "평점 없음" : `${product.rating.toFixed(1)} / 5`],
+    [
+      "치수",
+      `가로 ${formatDimension(product.width)} × 깊이 ${formatDimension(product.depth)} × 높이 ${formatDimension(product.height)} cm`,
+    ],
+    ["판매 상태", isSoldOut ? "품절" : `판매중 · 재고 ${product.stock}개`],
+  ];
+
   return (
-    <main className="mx-auto max-w-7xl px-6 py-10">
-      {/* 현재 페이지 위치 */}
-      <nav
-        aria-label="현재 페이지 위치"
-        className="mb-8 flex flex-wrap items-center gap-2 text-sm text-gray-500"
-      >
+    <>
+      <nav className="mb-6 text-sm text-gray-500">
         <Link href="/products" className="hover:underline">
           상품 목록
         </Link>
-
-        <span>›</span>
-
+        {" › "}
         <Link
           href={`/products?category=${encodeURIComponent(product.category)}`}
           className="hover:underline"
@@ -50,106 +63,71 @@ export default async function ProductDetailPage({
         </Link>
       </nav>
 
-      {/* 상품 상세 정보 */}
-      <section className="grid items-start gap-10 md:grid-cols-2">
-        {/* 상품 이미지 */}
-        <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border bg-gray-50">
+      <div className="grid gap-10 md:grid-cols-2">
+        <div className="flex aspect-square items-center justify-center overflow-hidden rounded border border-gray-200 bg-gray-100">
           {product.imageUrl ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.imageUrl}
               alt={product.name}
               className="h-full w-full object-contain"
             />
           ) : (
-            <span className="text-gray-400">상품 이미지 없음</span>
+            <span className="text-sm text-gray-500">상품 이미지</span>
           )}
         </div>
 
-        {/* 상품 기본 정보 */}
-        <div className="space-y-5">
+        <div>
           <p className="text-sm text-gray-500">
             {product.brand} · 품번 {product.productCode}
           </p>
+          <h1 className="mt-2 text-2xl font-bold">{product.name}</h1>
+          <p className="mt-3 text-2xl font-bold">{formatPrice(product.price)}</p>
 
-          <h1 className="text-3xl font-bold">{product.name}</h1>
-
-          <p className="text-3xl font-bold">
-            {product.price.toLocaleString("ko-KR")}원
-          </p>
-
-          {/* 상품 속성 */}
-          <dl className="divide-y border-y text-sm">
-            <div className="grid grid-cols-[100px_1fr] py-4">
-              <dt className="text-gray-500">카테고리</dt>
-              <dd>{product.category}</dd>
-            </div>
-
-            <div className="grid grid-cols-[100px_1fr] py-4">
-              <dt className="text-gray-500">평점</dt>
-              <dd>{product.rating.toFixed(1)} / 5</dd>
-            </div>
-
-            <div className="grid grid-cols-[100px_1fr] py-4">
-              <dt className="text-gray-500">치수</dt>
-              <dd>
-                가로 {product.width} × 깊이 {product.depth} × 높이{" "}
-                {product.height} cm
-              </dd>
-            </div>
-
-            <div className="grid grid-cols-[100px_1fr] py-4">
-              <dt className="text-gray-500">판매 상태</dt>
-              <dd>
-                {isSoldOut ? (
-                  <span className="font-medium text-red-600">품절</span>
-                ) : (
-                  <span>판매중 · 재고 {product.stock}개</span>
-                )}
-              </dd>
-            </div>
+          <dl className="mt-6 space-y-2 text-sm">
+            {infoRows.map(([label, value]) => (
+              <div key={label} className="flex gap-4">
+                <dt className="w-16 shrink-0 text-gray-500">{label}</dt>
+                <dd className={label === "판매 상태" && isSoldOut ? "text-red-600" : undefined}>
+                  {value}
+                </dd>
+              </div>
+            ))}
           </dl>
 
-          {/* 수량 선택 및 패키지 담기 */}
-          <AddToPackageButton product={product} />
+          <ProductPurchasePanel
+            productId={product.id}
+            stock={product.stock}
+            isSoldOut={isSoldOut}
+          />
         </div>
-      </section>
+      </div>
 
-      {/* 상품 설명 */}
-      <section className="mt-12 border-t pt-8">
-        <h2 className="mb-4 text-xl font-bold">상품 설명</h2>
-
-        <p className="whitespace-pre-line leading-relaxed text-gray-600">
-          {product.description || "등록된 상품 설명이 없습니다."}
+      <section className="mt-12 border-t border-gray-200 pt-6">
+        <h2 className="text-lg font-semibold">상품 설명</h2>
+        <p className="mt-3 whitespace-pre-line text-sm text-gray-700">
+          {product.description?.trim() || "등록된 상품 설명이 없어요."}
         </p>
-
-        {/* 상품 태그 */}
         {product.tags.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-2">
             {product.tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/search?keyword=${encodeURIComponent(tag)}`}
-                className="rounded-full bg-gray-100 px-3 py-1 text-sm hover:bg-gray-200"
-              >
+              <li key={tag} className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600">
                 #{tag}
-              </Link>
+              </li>
             ))}
-          </div>
-        )}
-
-        {/* 원본 상품 출처 */}
-        {product.sourceUrl && (
-          <a
-            href={product.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-block text-sm text-gray-500 underline"
-          >
-            원본 상품 정보 확인
-          </a>
+          </ul>
         )}
       </section>
+    </>
+  );
+}
+
+export default function ProductDetailPage({ params }: PageProps<"/products/[id]">) {
+  return (
+    <main className="mx-auto max-w-6xl px-6 py-8">
+      <Suspense fallback={<p className="text-gray-500">상품 정보를 불러오는 중이에요.</p>}>
+        <ProductDetail params={params} />
+      </Suspense>
     </main>
   );
 }

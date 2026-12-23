@@ -1,16 +1,22 @@
+import { connection } from "next/server";
+
 import RecommendedPackageCard from "./recommended-package-card";
 
-import { getRecommendedPackages } from "@/lib/mock-recommended-packages";
+import { getRecommendedPackages } from "@/lib/recommended-packages";
 
-export default function RecommendedPackageSection() {
-  const recommendedPackages = getRecommendedPackages();
+export default async function RecommendedPackageSection() {
+  await connection();
+
+  const recommendedPackages = await getRecommendedPackages();
 
   if (recommendedPackages.length === 0) {
-    return null;
+    return (
+      <p className="text-sm text-gray-500">아직 등록된 추천 패키지가 없어요.</p>
+    );
   }
 
   return (
-    <section className="py-10">
+    <section className="mb-10">
       <div className="mb-6">
         <h2 className="text-2xl font-bold">공식 추천 패키지</h2>
 

@@ -39,7 +39,7 @@ export default function RecommendedPackageCard({
         {items.map(({ product, quantity }) => (
           <Link
             key={product.id}
-            href={`/products/${product.id}`}
+            href={`/products/${encodeURIComponent(product.id)}`}
             className="group min-w-0"
           >
             <div className="flex aspect-square items-center justify-center overflow-hidden rounded bg-gray-100">
@@ -121,7 +121,8 @@ export default function RecommendedPackageCard({
 
           {!isAvailable && (
             <p className="mt-3 text-sm text-red-600">
-              구매할 수 없는 구성 상품이 있습니다.
+              일부 구성 상품이 없거나 재고가 부족합니다. 표시된 금액은 조회된
+              상품 기준입니다.
             </p>
           )}
 
