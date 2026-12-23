@@ -1,1 +1,5 @@
-// 장바구니 (로그인 필요)
+import { redirect } from "next/navigation";
+
+export default function CartPage() {
+  redirect("/package");
+}

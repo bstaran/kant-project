@@ -13,6 +13,7 @@ import { pool } from "@/lib/db";
 import { listProducts } from "@/lib/products/product-service";
 
 import type { ProductSort } from "@/types/product";
+import RecommendedPackageSection from "@/components/package/recommended-package-section";
 
 const HOME_SECTION_SIZE = 3;
 
@@ -81,15 +82,15 @@ export default function HomePage() {
         </section>
 
         {/* 공식 추천 패키지 */}
-        <section>
-          <div className="mb-4 flex items-center gap-3">
-            <h2 className="text-2xl font-bold">공식 추천 패키지</h2>
-          </div>
-          {/* TODO: 공식 추천 패키지 조회 경로와 테이블이 정해지면 연결 */}
-          <p className="rounded border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
-            공식 추천 패키지를 준비하고 있어요.
-          </p>
-        </section>
+        <Suspense
+          fallback={
+            <p className="text-sm text-gray-500">
+              추천 패키지를 불러오는 중이에요.
+            </p>
+          }
+        >
+          <RecommendedPackageSection />
+        </Suspense>
       </div>
     </main>
   );
