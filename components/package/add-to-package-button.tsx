@@ -9,11 +9,11 @@
  * Server Action 으로 DB 에 담습니다. 성공하면 헤더의 개수도 함께 갱신됩니다.
  * 로그인하지 않았으면(401) 로그인 화면으로 보냅니다. (와이어프레임 3페이지 안내 문구)
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { addPackageItemAction } from "@/app/actions/package-actions";
+import { useToast } from "@/components/common/toast-provider";
 
 interface AddToPackageButtonProps {
   productId: string;
@@ -27,54 +27,40 @@ export default function AddToPackageButton({
   isDisabled = false,
 }: AddToPackageButtonProps) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [isAdding, setIsAdding] = useState(false);
-  const [message, setMessage] = useState("");
-  const [isAdded, setIsAdded] = useState(false);
 
   async function handleAddClick() {
     setIsAdding(true);
-    setMessage("");
-    setIsAdded(false);
 
     try {
       const result = await addPackageItemAction({ productId, quantity });
 
       if (result.ok) {
-        setIsAdded(true);
-        setMessage(`패키지에 ${quantity}개 담았어요.`);
+        showToast({
+          message: "자취 패키지에 담았습니다",
+          link: { href: "/package", label: "장바구니 보기" },
+        });
       } else if (result.status === 401) {
         router.push("/login");
       } else {
-        setMessage(result.message);
+        showToast({ message: result.message, variant: "error" });
       }
     } catch {
-      setMessage("요청을 처리하지 못했어요.");
+      showToast({ message: "요청을 처리하지 못했어요.", variant: "error" });
     } finally {
       setIsAdding(false);
     }
   }
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={handleAddClick}
-        disabled={isAdding || isDisabled}
-        className="w-full rounded bg-gray-800 px-5 py-3 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
-      >
-        {isAdding ? "담는 중..." : "장바구니에 담기"}
-      </button>
-
-      {message && (
-        <p role="status" className="mt-2 text-sm text-gray-600">
-          {message}{" "}
-          {isAdded && (
-            <Link href="/package" className="underline">
-              장바구니 보기
-            </Link>
-          )}
-        </p>
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={handleAddClick}
+      disabled={isAdding || isDisabled}
+      className="w-full rounded bg-gray-800 px-5 py-3 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
+    >
+      {isAdding ? "담는 중..." : "장바구니에 담기"}
+    </button>
   );
 }

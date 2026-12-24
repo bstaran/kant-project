@@ -17,6 +17,7 @@ import {
   updateQuantityAction,
   updateTargetBudgetAction,
 } from "@/app/actions/package-actions";
+import { useToast } from "@/components/common/toast-provider";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
 import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
@@ -28,26 +29,30 @@ import BudgetGauge from "./budget-gauge";
 
 export default function PackageBuilder({ summary }: { summary: ShoppingPackage }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [budgetInput, setBudgetInput] = useState(summary.targetBudget?.toString() ?? "");
   // 체크 해제한 상품만 기억해 새로 담은 상품은 기본으로 선택되게 합니다.
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
-  const [errorMessage, setErrorMessage] = useState("");
   const [isBusy, setIsBusy] = useState(false);
 
   /**
-   * 변경 공통 처리: 버튼 잠금 → 실행 → 실패하면 이유 표시
+   * 변경 공통 처리: 버튼 잠금 → 실행 → 결과를 토스트로 표시
    */
-  async function runChange(change: () => Promise<ActionResult<unknown>>) {
+  async function runChange(
+    change: () => Promise<ActionResult<unknown>>,
+    successMessage?: string,
+  ) {
     setIsBusy(true);
-    setErrorMessage("");
 
     try {
       const result = await change();
       if (!result.ok) {
-        setErrorMessage(result.message);
+        showToast({ message: result.message, variant: "error" });
+      } else if (successMessage) {
+        showToast({ message: successMessage });
       }
     } catch {
-      setErrorMessage("요청을 처리하지 못했어요.");
+      showToast({ message: "요청을 처리하지 못했어요.", variant: "error" });
     } finally {
       setIsBusy(false);
     }
@@ -66,7 +71,7 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
         setBudgetInput(result.data?.toString() ?? "");
       }
       return result;
-    });
+    }, "목표 예산을 저장했습니다");
   }
 
   function handleQuantityChange(productId: string, quantity: number) {
@@ -74,7 +79,7 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
   }
 
   function handleItemRemove(productId: string) {
-    runChange(() => removePackageItemAction(productId));
+    runChange(() => removePackageItemAction(productId), "상품을 삭제했습니다");
   }
 
   /**
@@ -85,7 +90,7 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
       return;
     }
 
-    runChange(clearPackageAction);
+    runChange(clearPackageAction, "패키지를 모두 비웠습니다");
   }
 
   /**
@@ -152,12 +157,6 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
 
         <BudgetGauge totalAmount={summary.totalAmount} targetBudget={summary.targetBudget} />
       </section>
-
-      {errorMessage && (
-        <p role="alert" className="mt-4 text-sm text-red-600">
-          {errorMessage}
-        </p>
-      )}
 
       {summary.items.length === 0 ? (
         <div className="mt-6 rounded-md border border-gray-300 py-12 text-center text-gray-500">
