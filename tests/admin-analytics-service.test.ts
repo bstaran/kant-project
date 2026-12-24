@@ -1,7 +1,7 @@
 /**
  * 관리자 통계 집계 테스트 (실제 Postgres 사용)
  *
- * 7일 범위, 한국 시간 날짜 구분, 취소 제외, 카테고리 묶기,
+ * 7일 범위, 한국 시간 날짜 구분, 취소 제외, 카테고리 묶기, 인기 상품 순위,
  * 브랜드 평균과 패키지 예산 배분을 확인합니다.
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import {
   getCategoryBudgets,
   getCategorySales,
   getDailySales,
+  getPopularProducts,
 } from "@/lib/admin/admin-analytics-service";
 
 import {
@@ -137,6 +138,41 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
 
     expect(await getCategorySales(pool)).toEqual([
       { category: "수납함", salesAmount: 3000, percentage: 100 },
+    ]);
+  });
+
+  it("인기 상품을 판매 수량이 많은 순으로 5개까지 반환한다", async () => {
+    expect(await getPopularProducts(pool)).toEqual([]);
+
+    for (const [index, id] of ["a", "b", "c", "d", "e"].entries()) {
+      await insertProduct(pool, { id, price: 1000 });
+      await insertOrder({ productId: id, quantity: index + 2 });
+    }
+    // 금액은 가장 크지만 수량이 가장 적어 순위에서 빠져야 합니다.
+    await insertOrder({ productId: "box", price: 99999, quantity: 1 });
+    // 여러 주문에 나뉜 수량은 합쳐야 합니다.
+    await insertOrder({ productId: "a", quantity: 10 });
+
+    const popularProducts = await getPopularProducts(pool);
+
+    expect(
+      popularProducts.map(({ id, soldQuantity }) => [id, soldQuantity]),
+    ).toEqual([["a", 12], ["e", 6], ["d", 5], ["c", 4], ["b", 3]]);
+    expect(popularProducts[0]).toEqual({
+      id: "a",
+      name: "a",
+      brand: "다이소",
+      soldQuantity: 12,
+    });
+  });
+
+  it("인기 상품에서 취소 주문과 7일보다 오래된 주문을 제외한다", async () => {
+    await insertOrder({ status: "CANCELLED", quantity: 9 });
+    await insertOrder({ offset: "-6 days -1 second", quantity: 8 });
+    await insertOrder({ offset: "-6 days", quantity: 3 });
+
+    expect(await getPopularProducts(pool)).toMatchObject([
+      { id: "box", soldQuantity: 3 },
     ]);
   });
 

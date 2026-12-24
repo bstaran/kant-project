@@ -76,7 +76,7 @@ export default function AdminOrderListPage({ searchParams }: PageProps<"/admin/o
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
       <h1 className="mb-6 text-2xl font-bold">관리자 주문 목록</h1>
-      <Suspense fallback={<p className="text-gray-500">불러오는 중이에요.</p>}>
+      <Suspense fallback={<p className="text-gray-600">불러오는 중이에요.</p>}>
         <AdminOrderListContent searchParams={searchParams} />
       </Suspense>
     </main>

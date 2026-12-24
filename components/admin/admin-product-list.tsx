@@ -63,7 +63,7 @@ export default function AdminProductList({ productList }: Props) {
                               className="h-full w-full object-contain"
                             />
                           ) : (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-gray-600">
                               이미지 없음
                             </span>
                           )}
@@ -105,7 +105,7 @@ export default function AdminProductList({ productList }: Props) {
                         className={`rounded-full px-3 py-1 text-xs font-medium ${
                           isSoldOut
                             ? "bg-red-100 text-red-700"
-                            : "bg-green-100 text-green-700"
+                            : "bg-green-100 text-green-800"
                         }`}
                       >
                         {isSoldOut ? "품절" : "판매중"}

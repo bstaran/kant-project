@@ -18,10 +18,13 @@ import type {
   CategoryBudget,
   CategorySales,
   DailySales,
+  PopularProduct,
 } from "@/types/admin";
 
 // 오늘을 포함한 집계 일수
 export const ANALYTICS_DAYS = 7;
+
+export const POPULAR_PRODUCT_COUNT = 5;
 
 interface DailySalesRow {
   date: string;
@@ -71,6 +74,13 @@ function toCategoryShares(rows: CategoryAmountRow[]): CategoryShare[] {
     const percentage = Math.round((amount / totalAmount) * 1000) / 10;
     return [{ category, amount, percentage }];
   });
+}
+
+interface PopularProductRow {
+  id: string;
+  name: string;
+  brand: PopularProduct["brand"];
+  sold_quantity: string;
 }
 
 /**
@@ -164,6 +174,37 @@ export async function getBrandComparisons(
       averageRating: averageRating === null ? null : Number(averageRating),
     };
   });
+}
+
+/**
+ * 최근 7일의 인기 상품 상위 5개 (판매 수량이 많은 순)
+ * 상품 목록의 인기순 정렬과 산식, 동점 처리 순서를 맞춥니다.
+ */
+export async function getPopularProducts(
+  db: Queryable,
+): Promise<PopularProduct[]> {
+  const result = await db.query<PopularProductRow>(
+    `SELECT p.id, p.name, p.brand,
+            SUM(oi.quantity) AS sold_quantity
+       FROM order_item oi
+       JOIN orders o ON o.id = oi.order_id
+       JOIN product p ON p.id = oi.product_id
+      WHERE o.status <> 'CANCELLED'
+        AND (o.ordered_at AT TIME ZONE 'Asia/Seoul')::date
+            BETWEEN (now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int - 1)
+                AND (now() AT TIME ZONE 'Asia/Seoul')::date
+      GROUP BY p.id
+      ORDER BY SUM(oi.quantity) DESC, p.created_at DESC, p.id
+      LIMIT $2`,
+    [ANALYTICS_DAYS, POPULAR_PRODUCT_COUNT],
+  );
+
+  return result.rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    brand: row.brand,
+    soldQuantity: Number(row.sold_quantity),
+  }));
 }
 
 /**

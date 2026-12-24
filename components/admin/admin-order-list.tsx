@@ -44,7 +44,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
             className={`rounded border px-4 py-1.5 text-sm ${
               status === tab.value
                 ? "border-gray-800 bg-gray-800 text-white"
-                : "border-gray-300"
+                : "border-gray-300 text-gray-700 hover:bg-gray-100"
             }`}
           >
             {tab.label}
@@ -53,7 +53,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
       </nav>
 
       <table className="mt-4 w-full border border-gray-300 text-sm">
-        <thead className="bg-gray-100 text-left">
+        <thead className="bg-gray-100 text-left text-gray-900">
           <tr>
             <th className="p-3">주문번호</th>
             <th className="p-3">주문자</th>
@@ -65,7 +65,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
         </thead>
         <tbody>
           {orderList.items.map((order) => (
-            <tr key={order.id} className="border-t border-gray-200">
+            <tr key={order.id} className="border-t border-gray-200 hover:bg-gray-50">
               <td className="p-3">{formatOrderNumber(order.id)}</td>
               <td className="p-3">{order.member.name}</td>
               <td className="p-3">{formatDate(order.orderedAt)}</td>
@@ -76,7 +76,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
               <td className="p-3">
                 <Link
                   href={`/admin/orders/${order.id}`}
-                  className="inline-block rounded border border-gray-400 px-3 py-1 hover:bg-gray-50"
+                  className="inline-block rounded border border-gray-400 px-3 py-1 hover:bg-gray-100"
                 >
                   상세
                 </Link>
@@ -85,7 +85,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
           ))}
           {orderList.items.length === 0 && (
             <tr>
-              <td colSpan={6} className="p-8 text-center text-gray-500">
+              <td colSpan={6} className="p-8 text-center text-gray-600">
                 주문이 없어요.
               </td>
             </tr>

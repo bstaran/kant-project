@@ -52,7 +52,7 @@ export default function RecommendedPackageCard({
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <span className="text-xs text-gray-400">이미지 없음</span>
+                <span className="text-xs text-gray-600">이미지 없음</span>
               )}
             </div>
 
@@ -129,7 +129,7 @@ export default function RecommendedPackageCard({
           <button
             type="button"
             disabled
-            className="mt-5 w-full cursor-not-allowed rounded-md bg-gray-200 py-3 text-sm font-medium text-gray-500"
+            className="mt-5 w-full cursor-not-allowed rounded-md bg-gray-200 py-3 text-sm font-medium text-gray-600"
           >
             {isAvailable ? "패키지 담기 · 연동 예정" : "현재 구매 불가"}
           </button>

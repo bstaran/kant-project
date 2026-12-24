@@ -11,6 +11,8 @@ import {
   getCategoryBudgets,
   getCategorySales,
   getDailySales,
+  getPopularProducts,
+  POPULAR_PRODUCT_COUNT,
 } from "@/lib/admin/admin-analytics-service";
 import { pool } from "@/lib/db";
 import { requireAdminId } from "@/lib/require-auth";
@@ -18,6 +20,7 @@ import { requireAdminId } from "@/lib/require-auth";
 import BrandComparisonChart from "./brand-comparison-chart";
 import CategoryShareChart from "./category-share-chart";
 import DailySalesChart from "./daily-sales-chart";
+import PopularProductsChart from "./popular-products-chart";
 
 const EMPTY_DESCRIPTION = "주문이 들어오면 차트가 표시됩니다.";
 
@@ -111,6 +114,24 @@ async function CategoryBudgetContent() {
   );
 }
 
+async function PopularProductsContent() {
+  await connection();
+  await requireAdminId();
+
+  const popularProducts = await getPopularProducts(pool);
+
+  if (popularProducts.length === 0) {
+    return (
+      <EmptyState
+        title={`최근 ${ANALYTICS_DAYS}일 동안 판매된 상품이 없습니다.`}
+        description={EMPTY_DESCRIPTION}
+      />
+    );
+  }
+
+  return <PopularProductsChart popularProducts={popularProducts} />;
+}
+
 function ChartLoading({ label }: { label: string }) {
   return (
     <p
@@ -146,6 +167,14 @@ export default function AdminAnalyticsPage() {
           </h2>
           <Suspense fallback={<ChartLoading label="판매 비율을" />}>
             <CategorySalesContent />
+          </Suspense>
+        </section>
+        <section className={SECTION_CLASS}>
+          <h2 className="mb-4 text-lg font-semibold">
+            인기 상품 상위 {POPULAR_PRODUCT_COUNT}개 (판매 수량 기준)
+          </h2>
+          <Suspense fallback={<ChartLoading label="인기 상품을" />}>
+            <PopularProductsContent />
           </Suspense>
         </section>
         <section className={SECTION_CLASS}>

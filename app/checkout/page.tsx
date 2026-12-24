@@ -40,9 +40,9 @@ async function CheckoutContent({
 
 export default function PackageOrderPage({ searchParams }: PageProps<"/checkout">) {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-8">
+    <main className="mx-auto w-full max-w-3xl px-6 py-8">
       <h1 className="mb-6 text-2xl font-bold">주문서</h1>
-      <Suspense fallback={<p className="text-gray-500">주문서를 불러오는 중이에요.</p>}>
+      <Suspense fallback={<p className="text-gray-600">주문서를 불러오는 중이에요.</p>}>
         <CheckoutContent searchParams={searchParams} />
       </Suspense>
     </main>

@@ -45,6 +45,13 @@ export type CategorySales = {
   percentage: number;
 };
 
+export type PopularProduct = {
+  id: string;
+  name: string;
+  brand: ProductBrand;
+  soldQuantity: number;
+};
+
 // 회원들이 현재 자취 패키지에 담아 둔 금액의 카테고리별 배분
 export type CategoryBudget = {
   category: CategorySales["category"];
@@ -62,6 +69,7 @@ export type BrandComparison = {
 export type AdminAnalytics = {
   dailySales: DailySales[];
   categorySales: CategorySales[];
+  popularProducts: PopularProduct[];
   brandComparisons: BrandComparison[];
   categoryBudgets: CategoryBudget[];
 };

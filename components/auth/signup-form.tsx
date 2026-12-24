@@ -89,7 +89,7 @@ export default function SignupForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-2 rounded bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:bg-gray-400"
+        className="mt-2 rounded bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:bg-gray-500"
       >
         {isPending ? "가입 처리 중..." : "회원가입"}
       </button>

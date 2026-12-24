@@ -39,7 +39,7 @@ export default async function Header() {
             placeholder="상품 검색"
             aria-label="상품 검색"
             maxLength={50}
-            className="w-full max-w-xs rounded border border-gray-300 px-3 py-1 text-sm"
+            className="w-full max-w-xs rounded border border-gray-300 px-3 py-1 text-sm text-gray-900 placeholder:text-gray-500"
           />
           <button
             type="submit"
