@@ -1,11 +1,14 @@
 /**
  * 관리자 통계 집계 테스트 (실제 Postgres 사용)
  *
- * 7일 범위, 한국 시간 날짜 구분, 취소 제외, 카테고리 묶기를 확인합니다.
+ * 7일 범위, 한국 시간 날짜 구분, 취소 제외, 카테고리 묶기,
+ * 브랜드 평균과 패키지 예산 배분을 확인합니다.
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  getBrandComparisons,
+  getCategoryBudgets,
   getCategorySales,
   getDailySales,
 } from "@/lib/admin/admin-analytics-service";
@@ -134,6 +137,48 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
 
     expect(await getCategorySales(pool)).toEqual([
       { category: "수납함", salesAmount: 3000, percentage: 100 },
+    ]);
+  });
+
+  it("브랜드별 평균 가격과 평점을 계산하고 없는 평점은 제외한다", async () => {
+    await insertProduct(pool, { id: "d1", price: 2000, rating: 4.5 });
+    await insertProduct(pool, { id: "d2", price: 2001, rating: 4.8 });
+    await insertProduct(pool, { id: "i1", brand: "이케아", price: 9900 });
+
+    // "box"(1000원)와 "i1"은 평점이 없습니다.
+    expect(await getBrandComparisons(pool)).toEqual([
+      { brand: "다이소", averagePrice: 1667, averageRating: 4.65 },
+      { brand: "이케아", averagePrice: 9900, averageRating: null },
+    ]);
+  });
+
+  it("상품이 없는 브랜드는 0이 아니라 null 로 반환한다", async () => {
+    await pool.query("DELETE FROM product");
+
+    expect(await getBrandComparisons(pool)).toEqual([
+      { brand: "다이소", averagePrice: null, averageRating: null },
+      { brand: "이케아", averagePrice: null, averageRating: null },
+    ]);
+  });
+
+  it("활성 회원의 패키지 금액을 카테고리별로 배분한다", async () => {
+    expect(await getCategoryBudgets(pool)).toEqual([]);
+
+    const otherMemberId = await insertMember(pool);
+    const withdrawnMemberId = await insertMember(pool);
+    await pool.query("UPDATE member SET status = 'WITHDRAWN' WHERE id = $1", [
+      withdrawnMemberId,
+    ]);
+    await insertProduct(pool, { id: "lamp", category: "LED조명", price: 6000 });
+    await pool.query(
+      `INSERT INTO package (member_id, product_id, quantity)
+       VALUES ($1, 'box', 3), ($2, 'box', 1), ($2, 'lamp', 1), ($3, 'lamp', 9)`,
+      [memberId, otherMemberId, withdrawnMemberId],
+    );
+
+    expect(await getCategoryBudgets(pool)).toEqual([
+      { category: "수납함", budgetAmount: 4000, percentage: 40 },
+      { category: "조명", budgetAmount: 6000, percentage: 60 },
     ]);
   });
 });

@@ -1,16 +1,24 @@
 /**
  * 관리자 통계 화면 집계 로직
  *
- * 대시보드 요약 카드와 같은 기준을 씁니다.
- * - 취소 주문은 모든 집계에서 제외
+ * 주문 집계는 대시보드 요약 카드와 같은 기준을 씁니다.
+ * - 취소 주문은 제외
  * - DB 서버 시간대와 상관없이 한국 시간으로 날짜를 나눔
+ *
+ * 브랜드 비교와 패키지 예산 배분은 기간과 상관없이 현재 상태를 집계합니다.
  */
+import { PRODUCT_BRANDS } from "@/lib/constants";
 import type { Queryable } from "@/lib/db-types";
 import {
   PRODUCT_CATEGORIES,
   toProductCategory,
 } from "@/lib/products/product-category";
-import type { CategorySales, DailySales } from "@/types/admin";
+import type {
+  BrandComparison,
+  CategoryBudget,
+  CategorySales,
+  DailySales,
+} from "@/types/admin";
 
 // 오늘을 포함한 집계 일수
 export const ANALYTICS_DAYS = 7;
@@ -21,9 +29,48 @@ interface DailySalesRow {
   sales_amount: string;
 }
 
-interface CategorySalesRow {
+interface CategoryAmountRow {
   category: string;
-  sales_amount: string;
+  amount: string;
+}
+
+interface CategoryShare {
+  category: CategorySales["category"];
+  amount: number;
+  percentage: number;
+}
+
+interface BrandComparisonRow {
+  brand: string;
+  average_price: string | null;
+  average_rating: string | null;
+}
+
+/**
+ * DB 카테고리별 금액을 화면 카테고리로 묶고 비율을 계산합니다.
+ * 금액이 없는 카테고리는 빼고, 전체 금액이 0이면 빈 배열을 반환합니다.
+ */
+function toCategoryShares(rows: CategoryAmountRow[]): CategoryShare[] {
+  const amounts = new Map<CategoryShare["category"], number>();
+  let totalAmount = 0;
+
+  for (const row of rows) {
+    const category = toProductCategory(row.category) ?? "기타";
+    const amount = Number(row.amount);
+    amounts.set(category, (amounts.get(category) ?? 0) + amount);
+    totalAmount += amount;
+  }
+
+  return [...PRODUCT_CATEGORIES, "기타" as const].flatMap((category) => {
+    const amount = amounts.get(category) ?? 0;
+
+    if (amount === 0) {
+      return [];
+    }
+
+    const percentage = Math.round((amount / totalAmount) * 1000) / 10;
+    return [{ category, amount, percentage }];
+  });
 }
 
 /**
@@ -64,9 +111,9 @@ export async function getDailySales(db: Queryable): Promise<DailySales[]> {
 export async function getCategorySales(
   db: Queryable,
 ): Promise<CategorySales[]> {
-  const result = await db.query<CategorySalesRow>(
+  const result = await db.query<CategoryAmountRow>(
     `SELECT p.category,
-            SUM(oi.price::bigint * oi.quantity) AS sales_amount
+            SUM(oi.price::bigint * oi.quantity) AS amount
        FROM order_item oi
        JOIN orders o ON o.id = oi.order_id
        JOIN product p ON p.id = oi.product_id
@@ -78,28 +125,70 @@ export async function getCategorySales(
     [ANALYTICS_DAYS],
   );
 
-  const amounts = new Map<CategorySales["category"], number>();
-  let totalAmount = 0;
+  return toCategoryShares(result.rows).map(
+    ({ category, amount, percentage }) => ({
+      category,
+      salesAmount: amount,
+      percentage,
+    }),
+  );
+}
 
-  for (const row of result.rows) {
-    const category = toProductCategory(row.category) ?? "기타";
-    const salesAmount = Number(row.sales_amount);
-    amounts.set(category, (amounts.get(category) ?? 0) + salesAmount);
-    totalAmount += salesAmount;
-  }
+/**
+ * 등록된 상품의 브랜드별 평균 가격(원)과 평균 평점(점)
+ * 평점이 없는 상품은 평점 평균에서만 빠지고, 집계할 값이 없으면 null 입니다.
+ */
+export async function getBrandComparisons(
+  db: Queryable,
+): Promise<BrandComparison[]> {
+  // NOTE: AVG 는 NULL 을 건너뛰므로 누락된 평점이 0점으로 계산되지 않습니다.
+  const result = await db.query<BrandComparisonRow>(
+    `SELECT brand,
+            ROUND(AVG(price)) AS average_price,
+            ROUND(AVG(rating), 2) AS average_rating
+       FROM product
+      WHERE brand = ANY($1::text[])
+      GROUP BY brand`,
+    [PRODUCT_BRANDS],
+  );
 
-  if (totalAmount === 0) {
-    return [];
-  }
+  return PRODUCT_BRANDS.map((brand) => {
+    const row = result.rows.find((item) => item.brand === brand);
+    const averagePrice = row?.average_price ?? null;
+    const averageRating = row?.average_rating ?? null;
 
-  return [...PRODUCT_CATEGORIES, "기타" as const].flatMap((category) => {
-    const salesAmount = amounts.get(category) ?? 0;
-
-    if (salesAmount === 0) {
-      return [];
-    }
-
-    const percentage = Math.round((salesAmount / totalAmount) * 1000) / 10;
-    return [{ category, salesAmount, percentage }];
+    // pg 는 NUMERIC 도 문자열로 돌려줍니다.
+    return {
+      brand,
+      averagePrice: averagePrice === null ? null : Number(averagePrice),
+      averageRating: averageRating === null ? null : Number(averageRating),
+    };
   });
+}
+
+/**
+ * 회원들이 현재 자취 패키지에 담아 둔 금액의 카테고리별 배분
+ * 아직 주문 전이므로 패키지 화면의 합계처럼 현재 상품 가격으로 계산합니다.
+ */
+export async function getCategoryBudgets(
+  db: Queryable,
+): Promise<CategoryBudget[]> {
+  // NOTE: 탈퇴해도 package 행은 남으므로 활성 회원만 집계합니다.
+  const result = await db.query<CategoryAmountRow>(
+    `SELECT p.category,
+            SUM(p.price::bigint * pk.quantity) AS amount
+       FROM package pk
+       JOIN product p ON p.id = pk.product_id
+       JOIN member m ON m.id = pk.member_id
+      WHERE m.status = 'ACTIVE'
+      GROUP BY p.category`,
+  );
+
+  return toCategoryShares(result.rows).map(
+    ({ category, amount, percentage }) => ({
+      category,
+      budgetAmount: amount,
+      percentage,
+    }),
+  );
 }

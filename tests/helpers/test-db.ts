@@ -46,23 +46,28 @@ export async function insertProduct(
   {
     id,
     name = id,
+    brand = "다이소",
     category = "수납함",
     price,
+    rating = null,
     stock = 30,
     saleStatus = "ON_SALE",
   }: {
     id: string;
     name?: string;
+    brand?: "다이소" | "이케아";
     category?: string;
     price: number;
+    rating?: number | null;
     stock?: number;
     saleStatus?: "ON_SALE" | "SOLD_OUT";
   },
 ): Promise<void> {
   await pool.query(
-    `INSERT INTO product (id, name, brand, product_code, category, price, stock, sale_status)
-     VALUES ($1, $2, '다이소', $6, $7, $3, $4, $5)`,
-    [id, name, price, stock, saleStatus, id, category],
+    `INSERT INTO product (id, name, brand, product_code, category, price, stock, sale_status,
+                          rating)
+     VALUES ($1, $2, $8, $6, $7, $3, $4, $5, $9)`,
+    [id, name, price, stock, saleStatus, id, category, brand, rating],
   );
 }
 
