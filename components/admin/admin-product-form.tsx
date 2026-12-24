@@ -101,7 +101,7 @@ export default function AdminProductForm({ product }: Props) {
               name="brand"
               defaultValue={product?.brand ?? "다이소"}
               disabled={isEditMode}
-              className={`${INPUT_CLASS} disabled:bg-gray-100 disabled:text-gray-500`}
+              className={`${INPUT_CLASS} disabled:bg-gray-100 disabled:text-gray-600`}
             >
               <option value="다이소">다이소</option>
               <option value="이케아">이케아</option>
@@ -117,7 +117,7 @@ export default function AdminProductForm({ product }: Props) {
               defaultValue={product?.productCode}
               readOnly={isEditMode}
               placeholder="예: 1024076"
-              className={`${INPUT_CLASS} read-only:bg-gray-100 read-only:text-gray-500`}
+              className={`${INPUT_CLASS} read-only:bg-gray-100 read-only:text-gray-600 read-only:placeholder:text-gray-600`}
             />
           </Field>
 
@@ -260,7 +260,7 @@ export default function AdminProductForm({ product }: Props) {
                 className="h-full w-full object-contain"
               />
             ) : (
-              <span className="text-sm text-gray-400">이미지 미리보기</span>
+              <span className="text-sm text-gray-600">이미지 미리보기</span>
             )}
           </div>
 

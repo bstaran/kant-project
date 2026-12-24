@@ -49,7 +49,7 @@ async function AdminProductListContent({
               defaultValue={filter.q ?? ""}
               maxLength={50}
               placeholder="상품명, 품번, 브랜드 검색"
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400"
+              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-500"
             />
           </div>
 

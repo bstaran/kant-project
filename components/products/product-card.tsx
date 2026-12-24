@@ -26,7 +26,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             loading="lazy"
           />
         ) : (
-          <span className="text-sm text-gray-500">상품 이미지</span>
+          <span className="text-sm text-gray-600">상품 이미지</span>
         )}
 
         {isSoldOut && (

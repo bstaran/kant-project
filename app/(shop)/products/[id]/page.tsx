@@ -78,7 +78,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
               className="h-full w-full object-contain"
             />
           ) : (
-            <span className="text-sm text-gray-500">상품 이미지</span>
+            <span className="text-sm text-gray-600">상품 이미지</span>
           )}
         </div>
 

@@ -76,7 +76,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">관리자 주문 상세</h1>
-        <Link href="/admin/orders" className="rounded border border-gray-400 px-4 py-2 text-sm">
+        <Link href="/admin/orders" className="rounded border border-gray-400 px-4 py-2 text-sm hover:bg-gray-100">
           목록으로
         </Link>
       </div>
@@ -84,7 +84,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
       <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 rounded-md border border-gray-300 p-5 text-sm">
         {infoRows.map(([label, value]) => (
           <div key={label} className="flex gap-4">
-            <dt className="w-20 shrink-0 text-gray-500">{label}</dt>
+            <dt className="w-20 shrink-0 text-gray-600">{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
@@ -92,7 +92,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">패키지 구성</h2>
       <table className="w-full border border-gray-300 text-sm">
-        <thead className="bg-gray-100 text-left">
+        <thead className="bg-gray-100 text-left text-gray-900">
           <tr>
             <th className="p-3">상품</th>
             <th className="p-3">가격</th>
@@ -111,7 +111,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t border-gray-300 font-semibold">
+          <tr className="border-t border-gray-300 bg-gray-50 font-semibold">
             <td className="p-3" colSpan={3}>
               결제 금액
             </td>
@@ -122,14 +122,14 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">주문 상태 변경</h2>
       {nextStatuses.length === 0 ? (
-        <p className="text-sm text-gray-500">더 바꿀 수 있는 상태가 없어요.</p>
+        <p className="text-sm text-gray-600">더 바꿀 수 있는 상태가 없어요.</p>
       ) : (
         <div className="flex items-center gap-3">
           <select
             aria-label="변경할 상태"
             value={nextStatus}
             onChange={(event) => setNextStatus(event.target.value as OrderStatus | "")}
-            className="rounded border border-gray-300 px-3 py-2 text-sm"
+            className="rounded border border-gray-400 bg-white px-3 py-2 text-sm text-gray-900"
           >
             <option value="">상태 선택</option>
             {nextStatuses.map((status) => (
@@ -148,7 +148,7 @@ export default function AdminOrderDetail({ order }: { order: AdminOrderDetail })
           </button>
         </div>
       )}
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-2 text-xs text-gray-600">
         결제완료 → 배송중 → 배송완료 순서, 또는 결제완료 상태에서 취소
       </p>
 

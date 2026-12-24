@@ -21,6 +21,9 @@ import { getLineTotal } from "@/lib/package/get-line-total";
 import type { FormEvent } from "react";
 import type { PackageItem } from "@/types/package";
 
+const INPUT_CLASS_NAME =
+  "rounded border border-gray-400 bg-white px-3 py-2 font-normal text-gray-900 placeholder:text-gray-500";
+
 export default function OrderForm({ items }: { items: PackageItem[] }) {
   const [receiverName, setReceiverName] = useState("");
   const [receiverPhone, setReceiverPhone] = useState("");
@@ -77,7 +80,7 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
 
   if (items.length === 0) {
     return (
-      <p className="py-10 text-center text-gray-500">
+      <p className="py-10 text-center text-gray-600">
         주문할 상품이 없어요. 장바구니에서 상품을 선택해 주세요.
       </p>
     );
@@ -89,7 +92,7 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
     <form onSubmit={handleSubmit} noValidate>
       <h2 className="mb-3 text-lg font-semibold">주문 상품</h2>
       <table className="w-full border border-gray-300 text-sm">
-        <thead className="bg-gray-100 text-left">
+        <thead className="bg-gray-100 text-left text-gray-900">
           <tr>
             <th className="p-3">상품</th>
             <th className="p-3">수량</th>
@@ -106,7 +109,7 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t border-gray-300 font-semibold">
+          <tr className="border-t border-gray-300 bg-gray-50 font-semibold">
             <td className="p-3" colSpan={2}>
               주문 합계
             </td>
@@ -117,16 +120,16 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">배송 정보</h2>
       <div className="grid gap-4">
-        <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-sm font-medium">
           받는 사람
           <input
             value={receiverName}
             onChange={(event) => setReceiverName(event.target.value)}
             maxLength={50}
-            className="rounded border border-gray-300 px-3 py-2"
+            className={INPUT_CLASS_NAME}
           />
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-sm font-medium">
           연락처
           <input
             type="tel"
@@ -134,16 +137,16 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
             onChange={(event) => setReceiverPhone(event.target.value)}
             placeholder="010-0000-0000"
             maxLength={20}
-            className="rounded border border-gray-300 px-3 py-2"
+            className={INPUT_CLASS_NAME}
           />
         </label>
-        <label className="grid gap-1 text-sm">
+        <label className="grid gap-1 text-sm font-medium">
           주소
           <input
             value={shippingAddress}
             onChange={(event) => setShippingAddress(event.target.value)}
             maxLength={255}
-            className="rounded border border-gray-300 px-3 py-2"
+            className={INPUT_CLASS_NAME}
           />
         </label>
       </div>
