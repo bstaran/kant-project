@@ -50,7 +50,7 @@ function DailyBarChart({
 }: DailyBarChartProps) {
   return (
     <div className="min-w-0">
-      <h3 className="text-sm text-gray-600">{title}</h3>
+      <h4 className="text-sm text-gray-600">{title}</h4>
       <p className="mt-1 text-xl font-bold">{total}</p>
       {/* 같은 값을 아래 표로 읽어 주므로 차트 그림은 스크린 리더에서 숨깁니다. */}
       <div aria-hidden="true" className="mt-3 h-56">
