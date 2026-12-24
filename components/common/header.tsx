@@ -73,7 +73,7 @@ export default async function Header() {
               </Link>
               {user?.role === "ADMIN" && (
                 <Link
-                  href="/admin/products"
+                  href="/admin"
                   className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
                 >
                   관리자 페이지
