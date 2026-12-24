@@ -20,7 +20,7 @@ async function AdminProductEditContent({
   const { id } = await params;
 
   try {
-    const product = await getAdminProduct(pool, id);
+    const product = await getAdminProduct(pool, decodeURIComponent(id));
 
     return <AdminProductForm key={product.id} product={product} />;
   } catch (error) {
