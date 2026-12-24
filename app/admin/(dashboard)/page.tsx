@@ -1,6 +1,7 @@
 /**
  * /admin 페이지 (관리자 대시보드 홈)
  */
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -54,7 +55,12 @@ async function DashboardSummaryCards() {
 export default function AdminDashboardPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <h1 className="mb-6 text-2xl font-bold">관리자 대시보드</h1>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">관리자 대시보드</h1>
+        <Link href="/admin/analytics" className="text-sm hover:underline">
+          통계 보기
+        </Link>
+      </div>
       <Suspense fallback={<p className="text-gray-500">불러오는 중이에요.</p>}>
         <DashboardSummaryCards />
       </Suspense>
