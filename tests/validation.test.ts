@@ -97,6 +97,8 @@ describe("주문 입력 검증", () => {
     expect(parseOrderId("12")).toBe("12");
     expect(() => parseOrderId("0")).toThrow();
     expect(() => parseOrderId("abc")).toThrow();
+    expect(parseOrderId("9223372036854775807")).toBe("9223372036854775807");
+    expect(() => parseOrderId("9223372036854775808")).toThrow();
     expect(parseOrderStatusFilter(null)).toBeNull();
     expect(parseOrderStatusFilter("ALL")).toBeNull();
     expect(parseOrderStatusFilter("SHIPPING")).toBe("SHIPPING");

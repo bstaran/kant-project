@@ -7,6 +7,8 @@
  */
 import Link from "next/link";
 
+import OrderStatusBadge from "@/components/admin/order-status-badge";
+import Pagination from "@/components/products/pagination";
 import { formatPrice } from "@/lib/format";
 import { formatDate, formatOrderNumber } from "@/lib/format-order";
 import { ORDER_STATUS_LABELS, ORDER_STATUSES } from "@/lib/order-status";
@@ -20,21 +22,12 @@ interface AdminOrderListViewProps {
   status: OrderStatus | null;
 }
 
-function createListHref(status: OrderStatus | null, page: number): string {
-  const searchParams = new URLSearchParams();
-  if (status) {
-    searchParams.set("status", status);
-  }
-  if (page > 1) {
-    searchParams.set("page", String(page));
-  }
-  const query = searchParams.toString();
-  return query ? `/admin/orders?${query}` : "/admin/orders";
+function createStatusHref(status: OrderStatus | null): string {
+  return status ? `/admin/orders?status=${status}` : "/admin/orders";
 }
 
 export default function AdminOrderListView({ orderList, status }: AdminOrderListViewProps) {
   const { page, limit, totalCount } = orderList;
-  const pageCount = Math.max(1, Math.ceil(totalCount / limit));
   const tabs: { label: string; value: OrderStatus | null }[] = [
     { label: "전체", value: null },
     ...ORDER_STATUSES.map((value) => ({ label: ORDER_STATUS_LABELS[value], value })),
@@ -46,7 +39,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
         {tabs.map((tab) => (
           <Link
             key={tab.label}
-            href={createListHref(tab.value, 1)}
+            href={createStatusHref(tab.value)}
             aria-current={status === tab.value ? "page" : undefined}
             className={`rounded border px-4 py-1.5 text-sm ${
               status === tab.value
@@ -77,9 +70,14 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
               <td className="p-3">{order.member.name}</td>
               <td className="p-3">{formatDate(order.orderedAt)}</td>
               <td className="p-3">{formatPrice(order.totalAmount)}</td>
-              <td className="p-3">{ORDER_STATUS_LABELS[order.status]}</td>
               <td className="p-3">
-                <Link href={`/admin/orders/${order.id}`} className="underline">
+                <OrderStatusBadge status={order.status} />
+              </td>
+              <td className="p-3">
+                <Link
+                  href={`/admin/orders/${order.id}`}
+                  className="inline-block rounded border border-gray-400 px-3 py-1 hover:bg-gray-50"
+                >
                   상세
                 </Link>
               </td>
@@ -95,21 +93,13 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
         </tbody>
       </table>
 
-      <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-        {page > 1 ? (
-          <Link href={createListHref(status, page - 1)}>이전</Link>
-        ) : (
-          <span className="opacity-40">이전</span>
-        )}
-        <span>
-          {page} / {pageCount}
-        </span>
-        {page < pageCount ? (
-          <Link href={createListHref(status, page + 1)}>다음</Link>
-        ) : (
-          <span className="opacity-40">다음</span>
-        )}
-      </div>
+      <Pagination
+        basePath="/admin/orders"
+        searchParams={{ status: status ?? undefined }}
+        page={page}
+        limit={limit}
+        totalCount={totalCount}
+      />
     </div>
   );
 }

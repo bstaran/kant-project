@@ -120,12 +120,15 @@ export function parseCreateOrderInput(body: unknown): CreateOrderInput {
   };
 }
 
+// Postgres BIGINT 최댓값. 넘는 값을 SQL 에 넣으면 404 대신 DB 오류가 납니다.
+const MAX_BIGINT_ID = BigInt("9223372036854775807");
+
 /**
  * URL 의 [id] 확인. 주문 id 는 BIGINT 라서 팀 규칙대로 문자열로 다룹니다(types/member.ts 참고).
  * 숫자로만 된 문자열이 아니면 어차피 없는 주문이므로 404 로 응답합니다.
  */
 export function parseOrderId(value: string): OrderId {
-  if (!/^[1-9]\d{0,18}$/.test(value)) {
+  if (!/^[1-9]\d{0,18}$/.test(value) || BigInt(value) > MAX_BIGINT_ID) {
     throw new ServiceError({
       status: 404,
       code: "ORDER_NOT_FOUND",

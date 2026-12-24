@@ -28,6 +28,17 @@ export async function signupAction(
   const email = String(formData.get("email") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const phone = String(formData.get("phone") ?? "").trim() || null;
+  const address = String(formData.get("address") ?? "").trim() || null;
+
+  if (phone) {
+    if (phone.includes("-")) {
+      return { error: "전화번호는 '-' 없이 숫자만 입력해 주세요." };
+    }
+    if (!/^\d+$/.test(phone)) {
+      return { error: "전화번호는 숫자만 입력해 주세요." };
+    }
+  }
 
   // 1. 이메일 중복 검사
   const existingResult = await pool.query<{ id: string }>(
@@ -41,9 +52,9 @@ export async function signupAction(
 
   // 2. 회원 저장 (role은 DEFAULT 'USER', status는 DEFAULT 'ACTIVE')
   await pool.query(
-    `INSERT INTO member (email, password, name)
-     VALUES ($1, $2, $3)`,
-    [email, password, name],
+    `INSERT INTO member (email, password, name, phone, address)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [email, password, name, phone, address],
   );
 
   redirect("/login");
@@ -56,6 +67,10 @@ export async function loginAction(
 ): Promise<AuthFormState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  // ✅ 여기(loginAction 안)로 이동!
+  const rawNext = String(formData.get("next") ?? "").trim();
+  const safeNext =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
 
   if (!email || !password) {
     return { error: "이메일과 비밀번호를 모두 입력해 주세요." };
@@ -87,7 +102,7 @@ export async function loginAction(
   });
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(safeNext);
 }
 
 // 로그아웃

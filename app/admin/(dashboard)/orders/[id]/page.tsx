@@ -39,7 +39,7 @@ async function AdminOrderDetailContent({ params }: { params: Promise<{ id: strin
 
 export default function AdminOrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main className="mx-auto w-full max-w-6xl px-6 py-8">
       <Suspense fallback={<p className="text-gray-500">불러오는 중이에요.</p>}>
         <AdminOrderDetailContent params={params} />
       </Suspense>

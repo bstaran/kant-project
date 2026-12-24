@@ -22,7 +22,8 @@ export async function changeOrderStatusAction(orderId: unknown, status: unknown)
     return null;
   });
 
-  if (result.ok) {
+  // 409 는 다른 관리자가 먼저 상태를 바꾼 경우라, 화면도 최신 상태로 다시 그립니다.
+  if (result.ok || result.status === 409) {
     revalidatePath("/admin/orders", "layout");
   }
 

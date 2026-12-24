@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { logoutAction } from "@/app/actions/auth-actions";
 import PackageCountBadge from "@/components/package/package-count-badge";
+import LoginLink from "@/components/common/login-link";
 import { getSessionUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
 import { getPackage } from "@/lib/package/package-service";
@@ -89,9 +90,7 @@ export default async function Header() {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-gray-700 hover:text-gray-900">
-                로그인
-              </Link>
+              <LoginLink />
               <Link
                 href="/signup"
                 className="rounded bg-gray-900 px-3 py-1 text-white hover:bg-gray-800"

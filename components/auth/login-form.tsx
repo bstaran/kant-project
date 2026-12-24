@@ -10,10 +10,10 @@ const INITIAL_STATE: AuthFormState = {
 };
 
 type LoginFormProps = {
-  nextPath?: string;
+  next?: string;
 };
 
-export default function LoginForm({ nextPath }: LoginFormProps) {
+export default function LoginForm({ next = "/" }: LoginFormProps) {
   const [state, formAction, isPending] = useActionState(
     loginAction,
     INITIAL_STATE,
@@ -21,7 +21,7 @@ export default function LoginForm({ nextPath }: LoginFormProps) {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <input type="hidden" name="next" value={nextPath ?? ""} />
+      <input type="hidden" name="next" value={next} />
       <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
         이메일
         <input

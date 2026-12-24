@@ -1,0 +1,63 @@
+/**
+ * /admin 페이지 (관리자 대시보드 홈)
+ */
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { getDashboardSummary } from "@/lib/admin/admin-dashboard-service";
+import { pool } from "@/lib/db";
+import { formatPrice } from "@/lib/format";
+import { requireAdminId } from "@/lib/require-auth";
+
+async function DashboardSummaryCards() {
+  await connection();
+  await requireAdminId();
+
+  const summary = await getDashboardSummary(pool);
+  const cards = [
+    {
+      label: "전체 회원 수",
+      value: `${summary.memberCount.toLocaleString("ko-KR")}명`,
+    },
+    {
+      label: "리빙 상품 수",
+      value: `${summary.productCount.toLocaleString("ko-KR")}개`,
+    },
+    {
+      label: "오늘의 패키지 주문 수",
+      value: `${summary.todayOrderCount.toLocaleString("ko-KR")}건`,
+      note: "취소 주문 제외",
+    },
+    {
+      label: "모의 주문 매출 합계",
+      value: formatPrice(summary.totalSales),
+      note: "취소 주문 제외",
+    },
+  ];
+
+  return (
+    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cards.map(({ label, value, note }) => (
+        <div
+          key={label}
+          className="rounded-lg border border-gray-200 bg-white p-5 text-gray-900"
+        >
+          <dt className="text-sm text-gray-600">{label}</dt>
+          <dd className="mt-2 text-2xl font-bold">{value}</dd>
+          {note && <dd className="mt-1 text-xs text-gray-500">{note}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <main className="mx-auto w-full max-w-6xl px-6 py-8">
+      <h1 className="mb-6 text-2xl font-bold">관리자 대시보드</h1>
+      <Suspense fallback={<p className="text-gray-500">불러오는 중이에요.</p>}>
+        <DashboardSummaryCards />
+      </Suspense>
+    </main>
+  );
+}
