@@ -7,6 +7,8 @@ import { Suspense } from "react";
 import EmptyState from "@/components/common/empty-state";
 import {
   ANALYTICS_DAYS,
+  getBrandComparisons,
+  getCategoryBudgets,
   getCategorySales,
   getDailySales,
   getPopularProducts,
@@ -15,7 +17,8 @@ import {
 import { pool } from "@/lib/db";
 import { requireAdminId } from "@/lib/require-auth";
 
-import CategorySalesChart from "./category-sales-chart";
+import BrandComparisonChart from "./brand-comparison-chart";
+import CategoryShareChart from "./category-share-chart";
 import DailySalesChart from "./daily-sales-chart";
 import PopularProductsChart from "./popular-products-chart";
 
@@ -54,7 +57,61 @@ async function CategorySalesContent() {
     );
   }
 
-  return <CategorySalesChart categorySales={categorySales} />;
+  return (
+    <CategoryShareChart
+      variant="donut"
+      shares={categorySales.map(({ category, salesAmount, percentage }) => ({
+        category,
+        amount: salesAmount,
+        percentage,
+      }))}
+    />
+  );
+}
+
+async function BrandComparisonContent() {
+  await connection();
+  await requireAdminId();
+
+  const brandComparisons = await getBrandComparisons(pool);
+
+  if (brandComparisons.every(({ averagePrice }) => averagePrice === null)) {
+    return (
+      <EmptyState
+        title="비교할 상품이 없습니다."
+        description="다이소나 이케아 상품을 등록하면 차트가 표시됩니다."
+      />
+    );
+  }
+
+  return <BrandComparisonChart brandComparisons={brandComparisons} />;
+}
+
+async function CategoryBudgetContent() {
+  await connection();
+  await requireAdminId();
+
+  const categoryBudgets = await getCategoryBudgets(pool);
+
+  if (categoryBudgets.length === 0) {
+    return (
+      <EmptyState
+        title="자취 패키지에 담긴 상품이 없습니다."
+        description="회원이 상품을 담으면 차트가 표시됩니다."
+      />
+    );
+  }
+
+  return (
+    <CategoryShareChart
+      variant="pie"
+      shares={categoryBudgets.map(({ category, budgetAmount, percentage }) => ({
+        category,
+        amount: budgetAmount,
+        percentage,
+      }))}
+    />
+  );
 }
 
 async function PopularProductsContent() {
@@ -94,7 +151,8 @@ export default function AdminAnalyticsPage() {
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
       <h1 className="text-2xl font-bold">통계</h1>
       <p className="mt-1 mb-6 text-sm text-gray-500">
-        오늘을 포함한 최근 {ANALYTICS_DAYS}일 기준이며 취소 주문은 제외합니다.
+        주문 통계는 오늘을 포함한 최근 {ANALYTICS_DAYS}일 기준이며 취소 주문은
+        제외합니다.
       </p>
       <div className="grid gap-6">
         <section className={SECTION_CLASS}>
@@ -117,6 +175,25 @@ export default function AdminAnalyticsPage() {
           </h2>
           <Suspense fallback={<ChartLoading label="인기 상품을" />}>
             <PopularProductsContent />
+          </Suspense>
+        </section>
+        <section className={SECTION_CLASS}>
+          <h2 className="text-lg font-semibold">브랜드별 평균 가격과 평점</h2>
+          <p className="mt-1 mb-4 text-sm text-gray-500">
+            현재 등록된 전체 상품 기준이며 평점이 없는 상품은 평점 평균에서
+            제외합니다.
+          </p>
+          <Suspense fallback={<ChartLoading label="브랜드 비교를" />}>
+            <BrandComparisonContent />
+          </Suspense>
+        </section>
+        <section className={SECTION_CLASS}>
+          <h2 className="text-lg font-semibold">패키지 카테고리별 예산 배분</h2>
+          <p className="mt-1 mb-4 text-sm text-gray-500">
+            회원들이 현재 자취 패키지에 담아 둔 상품의 금액 합계 기준입니다.
+          </p>
+          <Suspense fallback={<ChartLoading label="예산 배분을" />}>
+            <CategoryBudgetContent />
           </Suspense>
         </section>
       </div>

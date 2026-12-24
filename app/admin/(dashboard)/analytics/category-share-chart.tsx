@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 카테고리별 판매 비율 도넛 차트
+ * 카테고리별 금액 비율 차트 (판매 비율은 도넛, 패키지 예산 배분은 파이)
  *
  * 색만으로 구분하지 않도록 이름, 비율, 금액을 옆 목록에 함께 표시합니다.
  */
@@ -18,12 +18,20 @@ const CATEGORY_COLORS: Record<CategorySales["category"], string> = {
   기타: "#9ca3af",
 };
 
-export default function CategorySalesChart({
-  categorySales,
-}: {
-  categorySales: CategorySales[];
-}) {
-  const slices = categorySales.map((item) => ({
+interface CategoryShareChartProps {
+  shares: {
+    category: CategorySales["category"];
+    amount: number;
+    percentage: number;
+  }[];
+  variant: "donut" | "pie";
+}
+
+export default function CategoryShareChart({
+  shares,
+  variant,
+}: CategoryShareChartProps) {
+  const slices = shares.map((item) => ({
     ...item,
     fill: CATEGORY_COLORS[item.category],
   }));
@@ -36,14 +44,14 @@ export default function CategorySalesChart({
           <PieChart accessibilityLayer={false}>
             <Pie
               data={slices}
-              dataKey="salesAmount"
+              dataKey="amount"
               nameKey="category"
-              innerRadius="60%"
+              innerRadius={variant === "donut" ? "60%" : 0}
               outerRadius="95%"
               startAngle={90}
               endAngle={-270}
               stroke="#ffffff"
-              // 한 카테고리만 있으면 흰 경계선이 도넛을 자른 것처럼 보입니다.
+              // 한 카테고리만 있으면 흰 경계선이 차트를 자른 것처럼 보입니다.
               strokeWidth={slices.length > 1 ? 2 : 0}
               isAnimationActive={false}
             />
@@ -51,7 +59,7 @@ export default function CategorySalesChart({
         </ResponsiveContainer>
       </div>
       <ul className="divide-y divide-gray-200">
-        {slices.map(({ category, percentage, salesAmount, fill }) => (
+        {slices.map(({ category, percentage, amount, fill }) => (
           <li key={category} className="flex items-center gap-3 py-3 text-sm">
             <span
               aria-hidden="true"
@@ -61,7 +69,7 @@ export default function CategorySalesChart({
             <span className="flex-1">{category}</span>
             <span className="font-bold">{percentage.toFixed(1)}%</span>
             <span className="min-w-24 text-right text-gray-600">
-              {formatPrice(salesAmount)}
+              {formatPrice(amount)}
             </span>
           </li>
         ))}
