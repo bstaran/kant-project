@@ -10,6 +10,8 @@ import { pool } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { requireAdminId } from "@/lib/require-auth";
 
+import RecentOrdersSection from "./recent-orders-section";
+
 async function DashboardSummaryCards() {
   await connection();
   await requireAdminId();
@@ -64,6 +66,7 @@ export default function AdminDashboardPage() {
       <Suspense fallback={<p className="text-gray-500">불러오는 중이에요.</p>}>
         <DashboardSummaryCards />
       </Suspense>
+      <RecentOrdersSection />
     </main>
   );
 }
