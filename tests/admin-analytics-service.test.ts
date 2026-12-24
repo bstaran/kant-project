@@ -1,8 +1,8 @@
 /**
  * 관리자 통계 집계 테스트 (실제 Postgres 사용)
  *
- * 7일 범위, 한국 시간 날짜 구분, 취소 제외, 카테고리 묶기, 인기 상품 순위,
- * 브랜드 평균과 패키지 예산 배분을 확인합니다.
+ * 7일과 30일 범위, 한국 시간 날짜 구분, 취소 제외, 카테고리 묶기, 인기 상품
+ * 순위, 브랜드 평균과 패키지 예산 배분을 확인합니다.
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -70,7 +70,7 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
   });
 
   it("주문이 없으면 0으로 채운 7일과 빈 카테고리 목록을 반환한다", async () => {
-    const dailySales = await getDailySales(pool);
+    const dailySales = await getDailySales(pool, 7);
     const today = await pool.query<{ today: string }>(
       "SELECT to_char(now() AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD') AS today",
     );
@@ -80,14 +80,14 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
     expect(
       dailySales.every((day) => day.orderCount === 0 && day.salesAmount === 0),
     ).toBe(true);
-    expect(await getCategorySales(pool)).toEqual([]);
+    expect(await getCategorySales(pool, 7)).toEqual([]);
   });
 
   it("한국 시간 자정을 기준으로 날짜를 나눈다", async () => {
     await insertOrder({ offset: "0 seconds", price: 1000 });
     await insertOrder({ offset: "-1 second", price: 2000 });
 
-    const dailySales = await getDailySales(pool);
+    const dailySales = await getDailySales(pool, 7);
 
     expect(dailySales[6]).toMatchObject({ orderCount: 1, salesAmount: 1000 });
     expect(dailySales[5]).toMatchObject({ orderCount: 1, salesAmount: 2000 });
@@ -98,13 +98,34 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
     await insertOrder({ offset: "-6 days -1 second", price: 8000 });
     await insertOrder({ offset: "-6 days", price: 3000 });
 
-    const dailySales = await getDailySales(pool);
+    const dailySales = await getDailySales(pool, 7);
 
     expect(dailySales.map((day) => day.salesAmount)).toEqual([
       3000, 0, 0, 0, 0, 0, 0,
     ]);
-    expect(await getCategorySales(pool)).toEqual([
+    expect(await getCategorySales(pool, 7)).toEqual([
       { category: "수납함", salesAmount: 3000, percentage: 100 },
+    ]);
+  });
+
+  it("30일을 고르면 오늘을 포함한 30일을 집계한다", async () => {
+    await insertOrder({ offset: "-29 days -1 second", price: 8000 });
+    await insertOrder({ offset: "-29 days", price: 3000 });
+    await insertOrder({ price: 1000 });
+
+    const dailySales = await getDailySales(pool, 30);
+
+    expect(dailySales).toHaveLength(30);
+    expect(dailySales[0].salesAmount).toBe(3000);
+    expect(dailySales[29].salesAmount).toBe(1000);
+    expect(await getCategorySales(pool, 30)).toEqual([
+      { category: "수납함", salesAmount: 4000, percentage: 100 },
+    ]);
+    expect(await getCategorySales(pool, 7)).toEqual([
+      { category: "수납함", salesAmount: 1000, percentage: 100 },
+    ]);
+    expect(await getPopularProducts(pool, 30)).toMatchObject([
+      { id: "box", soldQuantity: 2 },
     ]);
   });
 
@@ -117,7 +138,7 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
     await insertOrder({ productId: "lamp", price: 4000 });
     await insertOrder({ productId: "etc", price: 1000 });
 
-    const categorySales = await getCategorySales(pool);
+    const categorySales = await getCategorySales(pool, 7);
 
     expect(categorySales).toEqual([
       { category: "수납함", salesAmount: 5000, percentage: 50 },
@@ -125,7 +146,7 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
       { category: "기타", salesAmount: 1000, percentage: 10 },
     ]);
 
-    const dailySales = await getDailySales(pool);
+    const dailySales = await getDailySales(pool, 7);
     const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
     expect(sum(categorySales.map((item) => item.salesAmount))).toBe(
       sum(dailySales.map((day) => day.salesAmount)),
@@ -136,13 +157,13 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
     await insertOrder({ price: 1000, quantity: 3 });
     await pool.query("UPDATE product SET price = 99999 WHERE id = 'box'");
 
-    expect(await getCategorySales(pool)).toEqual([
+    expect(await getCategorySales(pool, 7)).toEqual([
       { category: "수납함", salesAmount: 3000, percentage: 100 },
     ]);
   });
 
   it("인기 상품을 판매 수량이 많은 순으로 5개까지 반환한다", async () => {
-    expect(await getPopularProducts(pool)).toEqual([]);
+    expect(await getPopularProducts(pool, 7)).toEqual([]);
 
     for (const [index, id] of ["a", "b", "c", "d", "e"].entries()) {
       await insertProduct(pool, { id, price: 1000 });
@@ -153,7 +174,7 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
     // 여러 주문에 나뉜 수량은 합쳐야 합니다.
     await insertOrder({ productId: "a", quantity: 10 });
 
-    const popularProducts = await getPopularProducts(pool);
+    const popularProducts = await getPopularProducts(pool, 7);
 
     expect(
       popularProducts.map(({ id, soldQuantity }) => [id, soldQuantity]),
@@ -171,7 +192,7 @@ describe.skipIf(!hasTestDatabase)("관리자 통계 집계 서비스", () => {
     await insertOrder({ offset: "-6 days -1 second", quantity: 8 });
     await insertOrder({ offset: "-6 days", quantity: 3 });
 
-    expect(await getPopularProducts(pool)).toMatchObject([
+    expect(await getPopularProducts(pool, 7)).toMatchObject([
       { id: "box", soldQuantity: 3 },
     ]);
   });
