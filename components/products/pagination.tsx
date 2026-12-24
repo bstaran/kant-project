@@ -53,7 +53,7 @@ export default function Pagination({
           이전
         </Link>
       ) : (
-        <span className="px-2 py-1 text-gray-300">이전</span>
+        <span className="px-2 py-1 text-gray-500">이전</span>
       )}
 
       {pageNumbers.map((pageNumber) => (
@@ -74,7 +74,7 @@ export default function Pagination({
           다음
         </Link>
       ) : (
-        <span className="px-2 py-1 text-gray-300">다음</span>
+        <span className="px-2 py-1 text-gray-500">다음</span>
       )}
     </nav>
   );

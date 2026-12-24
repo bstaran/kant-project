@@ -43,7 +43,7 @@ export default function HomePage() {
       <div className="mx-auto max-w-7xl px-6 py-8">
         {/* 메인 배너 */}
         <section className="mb-10">
-          <div className="flex aspect-[4/1] items-center justify-center border border-gray-300 bg-gray-200 text-gray-500">
+          <div className="flex aspect-[4/1] items-center justify-center border border-gray-300 bg-gray-200 text-gray-600">
             배너 이미지
           </div>
 
