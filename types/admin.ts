@@ -45,6 +45,13 @@ export type CategorySales = {
   percentage: number;
 };
 
+export type PopularProduct = {
+  id: string;
+  name: string;
+  brand: ProductBrand;
+  soldQuantity: number;
+};
+
 export type BrandComparison = {
   brand: ProductBrand;
   averagePrice: number | null;
@@ -55,5 +62,6 @@ export type BrandComparison = {
 export type AdminAnalytics = {
   dailySales: DailySales[];
   categorySales: CategorySales[];
+  popularProducts: PopularProduct[];
   brandComparisons: BrandComparison[];
 };
