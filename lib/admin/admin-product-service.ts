@@ -145,3 +145,48 @@ export async function updateAdminProduct(
 
   return getProduct(db, productId);
 }
+
+export async function deleteAdminProduct(
+  db: Queryable,
+  productId: ProductId,
+): Promise<void> {
+  const result = await db.query(
+    `DELETE FROM product WHERE id = $1 RETURNING id`,
+    [productId],
+  );
+
+  if (result.rows.length === 0) {
+    throw new ServiceError({
+      status: 404,
+      code: "PRODUCT_NOT_FOUND",
+      message: "삭제할 상품을 찾을 수 없어요.",
+    });
+  }
+}
+
+export async function toggleAdminProductStatus(
+  db: Queryable,
+  productId: ProductId,
+): Promise<Product> {
+  const result = await db.query<{ id: string }>(
+    `UPDATE product
+     SET sale_status = CASE
+       WHEN sale_status = 'ON_SALE' THEN 'SOLD_OUT'
+       WHEN stock > 0 THEN 'ON_SALE'
+       ELSE 'SOLD_OUT'
+     END
+     WHERE id = $1
+     RETURNING id`,
+    [productId],
+  );
+
+  if (result.rows.length === 0) {
+    throw new ServiceError({
+      status: 404,
+      code: "PRODUCT_NOT_FOUND",
+      message: "상품을 찾을 수 없어요.",
+    });
+  }
+
+  return getProduct(db, productId);
+}

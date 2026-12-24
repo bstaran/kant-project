@@ -6,6 +6,8 @@ import {
   createAdminProduct,
   getAdminProduct,
   updateAdminProduct,
+  deleteAdminProduct,
+  toggleAdminProductStatus,
 } from "@/lib/admin/admin-product-service";
 
 import { pool } from "@/lib/db";
@@ -56,6 +58,38 @@ export async function updateProductAction(
     const input = parseUpdateProductInput(formData, product);
 
     return updateAdminProduct(pool, productId, input);
+  });
+
+  if (result.ok) {
+    revalidateProductPages(productId);
+  }
+
+  return result;
+}
+
+// 상품 삭제
+export async function deleteProductAction(productId: string) {
+  const result = await runAction(async () => {
+    await requireAdminId();
+
+    await deleteAdminProduct(pool, productId);
+
+    return { id: productId };
+  });
+
+  if (result.ok) {
+    revalidateProductPages(productId);
+  }
+
+  return result;
+}
+
+// 품절 상태 전환
+export async function toggleProductStatusAction(productId: string) {
+  const result = await runAction(async () => {
+    await requireAdminId();
+
+    return toggleAdminProductStatus(pool, productId);
   });
 
   if (result.ok) {

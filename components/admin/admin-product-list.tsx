@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import AdminProductDeleteButton from "@/components/admin/admin-product-delete-button";
+import AdminProductStatusToggle from "@/components/admin/admin-product-status-toggle";
+
 import type { PaginatedResult } from "@/types/pagination";
 import type { Product } from "@/types/product";
 
@@ -107,6 +110,13 @@ export default function AdminProductList({ productList }: Props) {
                       >
                         {isSoldOut ? "품절" : "판매중"}
                       </span>
+                      <div className="mt-2">
+                        <AdminProductStatusToggle
+                          productId={product.id}
+                          status={product.status}
+                          stock={product.stock}
+                        />
+                      </div>
                     </td>
 
                     <td className="px-4 py-4">
@@ -124,6 +134,10 @@ export default function AdminProductList({ productList }: Props) {
                         >
                           수정
                         </Link>
+                        <AdminProductDeleteButton
+                          productId={product.id}
+                          productName={product.name}
+                        />
                       </div>
                     </td>
                   </tr>
