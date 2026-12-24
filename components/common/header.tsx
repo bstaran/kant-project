@@ -71,6 +71,14 @@ export default async function Header() {
               >
                 마이페이지
               </Link>
+              {user?.role === "ADMIN" && (
+                <Link
+                  href="/admin/products"
+                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
+                >
+                  관리자 페이지
+                </Link>
+              )}
               <form action={logoutAction}>
                 <button
                   type="submit"
