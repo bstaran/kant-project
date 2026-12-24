@@ -40,11 +40,14 @@ async function CheckoutContent({
 
 export default function PackageOrderPage({ searchParams }: PageProps<"/checkout">) {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-8">
-      <h1 className="mb-6 text-2xl font-bold">주문서</h1>
-      <Suspense fallback={<p className="text-gray-500">주문서를 불러오는 중이에요.</p>}>
-        <CheckoutContent searchParams={searchParams} />
-      </Suspense>
-    </main>
+    // NOTE: 다크 모드에서는 기본 글자색이 밝아지므로 배경색과 글자색을 함께 고정합니다.
+    <div className="min-h-full flex-1 bg-white text-gray-900">
+      <main className="mx-auto w-full max-w-3xl px-6 py-8">
+        <h1 className="mb-6 text-2xl font-bold">주문서</h1>
+        <Suspense fallback={<p className="text-gray-600">주문서를 불러오는 중이에요.</p>}>
+          <CheckoutContent searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </div>
   );
 }

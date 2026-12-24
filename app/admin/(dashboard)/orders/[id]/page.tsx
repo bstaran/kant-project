@@ -39,10 +39,13 @@ async function AdminOrderDetailContent({ params }: { params: Promise<{ id: strin
 
 export default function AdminOrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <Suspense fallback={<p className="text-gray-500">불러오는 중이에요.</p>}>
-        <AdminOrderDetailContent params={params} />
-      </Suspense>
-    </main>
+    // NOTE: 다크 모드에서는 기본 글자색이 밝아지므로 배경색과 글자색을 함께 고정합니다.
+    <div className="min-h-full flex-1 bg-white text-gray-900">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
+        <Suspense fallback={<p className="text-gray-600">불러오는 중이에요.</p>}>
+          <AdminOrderDetailContent params={params} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
