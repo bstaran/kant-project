@@ -6,7 +6,6 @@ import { Suspense } from "react";
 
 import EmptyState from "@/components/common/empty-state";
 import {
-  ANALYTICS_DAYS,
   getBrandComparisons,
   getCategoryBudgets,
   getCategorySales,
@@ -16,24 +15,36 @@ import {
 } from "@/lib/admin/admin-analytics-service";
 import { pool } from "@/lib/db";
 import { requireAdminId } from "@/lib/require-auth";
+import { parseAnalyticsDays } from "@/lib/validation/analytics-input";
+import type { AnalyticsDays } from "@/lib/validation/analytics-input";
 
 import BrandComparisonChart from "./brand-comparison-chart";
 import CategoryShareChart from "./category-share-chart";
 import DailySalesChart from "./daily-sales-chart";
+import PeriodFilter from "./period-filter";
 import PopularProductsChart from "./popular-products-chart";
 
 const EMPTY_DESCRIPTION = "주문이 들어오면 차트가 표시됩니다.";
 
-async function DailySalesContent() {
+interface PeriodProps {
+  daysPromise: Promise<AnalyticsDays>;
+}
+
+async function PeriodFilterContent({ daysPromise }: PeriodProps) {
+  return <PeriodFilter selectedDays={await daysPromise} />;
+}
+
+async function DailySalesContent({ daysPromise }: PeriodProps) {
   await connection();
   await requireAdminId();
 
-  const dailySales = await getDailySales(pool);
+  const days = await daysPromise;
+  const dailySales = await getDailySales(pool, days);
 
   if (dailySales.every(({ orderCount }) => orderCount === 0)) {
     return (
       <EmptyState
-        title={`최근 ${ANALYTICS_DAYS}일 동안 주문이 없습니다.`}
+        title={`최근 ${days}일 동안 주문이 없습니다.`}
         description={EMPTY_DESCRIPTION}
       />
     );
@@ -42,16 +53,17 @@ async function DailySalesContent() {
   return <DailySalesChart dailySales={dailySales} />;
 }
 
-async function CategorySalesContent() {
+async function CategorySalesContent({ daysPromise }: PeriodProps) {
   await connection();
   await requireAdminId();
 
-  const categorySales = await getCategorySales(pool);
+  const days = await daysPromise;
+  const categorySales = await getCategorySales(pool, days);
 
   if (categorySales.length === 0) {
     return (
       <EmptyState
-        title={`최근 ${ANALYTICS_DAYS}일 동안 판매된 상품이 없습니다.`}
+        title={`최근 ${days}일 동안 판매된 상품이 없습니다.`}
         description={EMPTY_DESCRIPTION}
       />
     );
@@ -114,16 +126,17 @@ async function CategoryBudgetContent() {
   );
 }
 
-async function PopularProductsContent() {
+async function PopularProductsContent({ daysPromise }: PeriodProps) {
   await connection();
   await requireAdminId();
 
-  const popularProducts = await getPopularProducts(pool);
+  const days = await daysPromise;
+  const popularProducts = await getPopularProducts(pool, days);
 
   if (popularProducts.length === 0) {
     return (
       <EmptyState
-        title={`최근 ${ANALYTICS_DAYS}일 동안 판매된 상품이 없습니다.`}
+        title={`최근 ${days}일 동안 판매된 상품이 없습니다.`}
         description={EMPTY_DESCRIPTION}
       />
     );
@@ -146,19 +159,29 @@ function ChartLoading({ label }: { label: string }) {
 const SECTION_CLASS =
   "rounded-lg border border-gray-200 bg-white p-5 text-gray-900";
 
-export default function AdminAnalyticsPage() {
+export default function AdminAnalyticsPage({
+  searchParams,
+}: PageProps<"/admin/analytics">) {
+  const daysPromise = searchParams.then(({ days }) => parseAnalyticsDays(days));
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <h1 className="text-2xl font-bold">통계</h1>
-      <p className="mt-1 mb-6 text-sm text-gray-500">
-        주문 통계는 오늘을 포함한 최근 {ANALYTICS_DAYS}일 기준이며 취소 주문은
-        제외합니다.
-      </p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">통계</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            주문 통계는 오늘을 포함한 선택 기간 기준이며 취소 주문은 제외합니다.
+          </p>
+        </div>
+        <Suspense fallback={<PeriodFilter selectedDays={null} />}>
+          <PeriodFilterContent daysPromise={daysPromise} />
+        </Suspense>
+      </div>
       <div className="grid gap-6">
         <section className={SECTION_CLASS}>
           <h2 className="mb-4 text-lg font-semibold">일별 주문 수와 매출</h2>
           <Suspense fallback={<ChartLoading label="일별 추이를" />}>
-            <DailySalesContent />
+            <DailySalesContent daysPromise={daysPromise} />
           </Suspense>
         </section>
         <section className={SECTION_CLASS}>
@@ -166,7 +189,7 @@ export default function AdminAnalyticsPage() {
             카테고리별 판매 비율 (금액 기준)
           </h2>
           <Suspense fallback={<ChartLoading label="판매 비율을" />}>
-            <CategorySalesContent />
+            <CategorySalesContent daysPromise={daysPromise} />
           </Suspense>
         </section>
         <section className={SECTION_CLASS}>
@@ -174,7 +197,7 @@ export default function AdminAnalyticsPage() {
             인기 상품 상위 {POPULAR_PRODUCT_COUNT}개 (판매 수량 기준)
           </h2>
           <Suspense fallback={<ChartLoading label="인기 상품을" />}>
-            <PopularProductsContent />
+            <PopularProductsContent daysPromise={daysPromise} />
           </Suspense>
         </section>
         <section className={SECTION_CLASS}>

@@ -19,6 +19,8 @@ import type { DailySales } from "@/types/admin";
 
 const BAR_COLOR = "#257de0";
 const LABEL_COLOR = "#4b5563";
+// 막대가 이보다 많으면 막대 위 값이 서로 겹칩니다.
+const MAX_LABELED_DAYS = 7;
 
 // 좁은 화면에서 막대 위 금액이 겹치지 않도록 "1.2만"처럼 줄여 씁니다.
 const compactNumber = new Intl.NumberFormat("ko-KR", {
@@ -48,6 +50,8 @@ function DailyBarChart({
   dailySales,
   dataKey,
 }: DailyBarChartProps) {
+  const isLabeled = dailySales.length <= MAX_LABELED_DAYS;
+
   return (
     <div className="min-w-0">
       <h3 className="text-sm text-gray-600">{title}</h3>
@@ -66,9 +70,20 @@ function DailyBarChart({
               tickLine={false}
               axisLine={{ stroke: "#d1d5db" }}
               tick={{ fill: LABEL_COLOR, fontSize: 12 }}
-              interval={0}
+              interval={isLabeled ? 0 : "equidistantPreserveStart"}
+              minTickGap={12}
             />
-            <YAxis hide domain={[0, "dataMax"]} />
+            {/* 막대 위 값을 생략할 때는 세로축 눈금으로 크기를 읽게 합니다. */}
+            <YAxis
+              hide={isLabeled}
+              domain={[0, isLabeled ? "dataMax" : "auto"]}
+              allowDecimals={false}
+              width={48}
+              tickFormatter={(value) => compactNumber.format(Number(value))}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: LABEL_COLOR, fontSize: 12 }}
+            />
             <Bar
               dataKey={dataKey}
               fill={BAR_COLOR}
@@ -76,13 +91,15 @@ function DailyBarChart({
               maxBarSize={32}
               isAnimationActive={false}
             >
-              <LabelList
-                dataKey={dataKey}
-                position="top"
-                fill={LABEL_COLOR}
-                fontSize={12}
-                formatter={(value) => compactNumber.format(Number(value))}
-              />
+              {isLabeled && (
+                <LabelList
+                  dataKey={dataKey}
+                  position="top"
+                  fill={LABEL_COLOR}
+                  fontSize={12}
+                  formatter={(value) => compactNumber.format(Number(value))}
+                />
+              )}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

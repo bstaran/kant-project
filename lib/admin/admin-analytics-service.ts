@@ -13,6 +13,7 @@ import {
   PRODUCT_CATEGORIES,
   toProductCategory,
 } from "@/lib/products/product-category";
+import type { AnalyticsDays } from "@/lib/validation/analytics-input";
 import type {
   BrandComparison,
   CategoryBudget,
@@ -20,9 +21,6 @@ import type {
   DailySales,
   PopularProduct,
 } from "@/types/admin";
-
-// 오늘을 포함한 집계 일수
-export const ANALYTICS_DAYS = 7;
 
 export const POPULAR_PRODUCT_COUNT = 5;
 
@@ -84,10 +82,13 @@ interface PopularProductRow {
 }
 
 /**
- * 최근 7일의 일별 주문 수와 매출 (오래된 날짜부터)
- * 주문이 없는 날도 0으로 채워 항상 7개를 반환합니다.
+ * 최근 days일의 일별 주문 수와 매출 (오래된 날짜부터)
+ * 주문이 없는 날도 0으로 채워 항상 days개를 반환합니다.
  */
-export async function getDailySales(db: Queryable): Promise<DailySales[]> {
+export async function getDailySales(
+  db: Queryable,
+  days: AnalyticsDays,
+): Promise<DailySales[]> {
   // NOTE: 취소 제외 조건을 WHERE 에 두면 주문이 없는 날짜까지 사라지므로 ON 에 둡니다.
   const result = await db.query<DailySalesRow>(
     `WITH days AS (
@@ -103,7 +104,7 @@ export async function getDailySales(db: Queryable): Promise<DailySales[]> {
         AND o.status <> 'CANCELLED'
       GROUP BY days.day
       ORDER BY days.day`,
-    [ANALYTICS_DAYS],
+    [days],
   );
 
   // pg 는 COUNT 와 SUM 결과(BIGINT)를 문자열로 돌려줍니다.
@@ -115,11 +116,12 @@ export async function getDailySales(db: Queryable): Promise<DailySales[]> {
 }
 
 /**
- * 최근 7일의 카테고리별 판매 금액과 비율
+ * 최근 days일의 카테고리별 판매 금액과 비율
  * 상품 가격이 나중에 바뀌어도 달라지지 않도록 주문 당시 단가로 계산합니다.
  */
 export async function getCategorySales(
   db: Queryable,
+  days: AnalyticsDays,
 ): Promise<CategorySales[]> {
   const result = await db.query<CategoryAmountRow>(
     `SELECT p.category,
@@ -132,7 +134,7 @@ export async function getCategorySales(
             BETWEEN (now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int - 1)
                 AND (now() AT TIME ZONE 'Asia/Seoul')::date
       GROUP BY p.category`,
-    [ANALYTICS_DAYS],
+    [days],
   );
 
   return toCategoryShares(result.rows).map(
@@ -177,11 +179,12 @@ export async function getBrandComparisons(
 }
 
 /**
- * 최근 7일의 인기 상품 상위 5개 (판매 수량이 많은 순)
+ * 최근 days일의 인기 상품 상위 5개 (판매 수량이 많은 순)
  * 상품 목록의 인기순 정렬과 산식, 동점 처리 순서를 맞춥니다.
  */
 export async function getPopularProducts(
   db: Queryable,
+  days: AnalyticsDays,
 ): Promise<PopularProduct[]> {
   const result = await db.query<PopularProductRow>(
     `SELECT p.id, p.name, p.brand,
@@ -196,7 +199,7 @@ export async function getPopularProducts(
       GROUP BY p.id
       ORDER BY SUM(oi.quantity) DESC, p.created_at DESC, p.id
       LIMIT $2`,
-    [ANALYTICS_DAYS, POPULAR_PRODUCT_COUNT],
+    [days, POPULAR_PRODUCT_COUNT],
   );
 
   return result.rows.map((row) => ({
