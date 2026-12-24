@@ -39,7 +39,9 @@ export type DailySales = {
 };
 
 export type CategorySales = {
-  category: ProductCategory;
+  // 화면 카테고리로 분류할 수 없는 상품의 판매는 "기타"로 묶는다.
+  category: ProductCategory | "기타";
+  salesAmount: number;
   percentage: number;
 };
 
