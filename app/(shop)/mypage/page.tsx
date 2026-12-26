@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import ProfileEditForm from "@/components/mypage/profile-edit-form";
+import ProfileSection from "@/components/mypage/profile-section";
 import WithdrawButton from "@/components/mypage/withdraw-button";
 import { requireUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
@@ -26,7 +26,7 @@ async function MemberInfoSection() {
   const member = result.rows[0];
 
   return (
-    <ProfileEditForm
+    <ProfileSection
       email={member?.email ?? sessionUser.email}
       initialName={member?.name ?? sessionUser.name}
       initialPhone={member?.phone ?? null}
@@ -41,9 +41,7 @@ export default function Mypage() {
       <h1 className="mb-6 text-2xl font-bold text-gray-900">마이페이지</h1>
 
       <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">
-          내 정보 조회 및 수정
-        </h2>
+        <h2 className="mb-4 text-lg font-semibold text-gray-900">내 정보</h2>
         <Suspense
           fallback={
             <p className="text-sm text-gray-500">회원 정보를 불러오는 중...</p>

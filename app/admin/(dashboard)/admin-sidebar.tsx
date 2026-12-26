@@ -15,7 +15,7 @@ const ADMIN_MENUS: AdminMenu[] = [
   { label: "대시보드 홈", href: DASHBOARD_PATH, isReady: true },
   { label: "상품 관리", href: "/admin/products", isReady: true },
   { label: "주문 관리", href: "/admin/orders", isReady: true },
-  { label: "회원 관리", href: "/admin/members", isReady: false },
+  { label: "회원 관리", href: "/admin/members", isReady: true },
 ];
 
 function isCurrentMenu(pathname: string, href: string): boolean {

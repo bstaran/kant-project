@@ -166,6 +166,36 @@ export async function updateProfileAction(
   return { error: null, success: true };
 }
 
+export type VerifyPasswordState = {
+  error: string | null;
+  verified: boolean;
+};
+
+// 회원정보 수정 전 비밀번호 일치 여부 확인
+export async function verifyPasswordAction(
+  _prevState: VerifyPasswordState,
+  formData: FormData,
+): Promise<VerifyPasswordState> {
+  const user = await requireUser("/mypage");
+  const password = String(formData.get("password") ?? "");
+
+  if (!password) {
+    return { error: "비밀번호를 입력해 주세요.", verified: false };
+  }
+
+  const result = await pool.query<{ password: string }>(
+    `SELECT password FROM member WHERE id = $1`,
+    [user.id],
+  );
+
+  const member = result.rows[0];
+  if (!member || member.password !== password) {
+    return { error: "비밀번호가 일치하지 않습니다.", verified: false };
+  }
+
+  return { error: null, verified: true };
+}
+
 // 회원 탈퇴 (status를 WITHDRAWN으로 변경 후 로그아웃)
 export async function withdrawAction(): Promise<void> {
   const user = await requireUser("/mypage");
