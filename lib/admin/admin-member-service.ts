@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import type { OrderStatus } from "@/types/order";
 
 export type AdminMemberRow = {
   id: string;
@@ -13,6 +14,13 @@ export type AdminMemberRow = {
 export type AdminMemberFilter = {
   q?: string;
   status?: string;
+};
+
+export type AdminMemberOrderRow = {
+  id: string;
+  total_amount: number;
+  status: OrderStatus;
+  ordered_at: Date;
 };
 
 // 회원 목록 조회 (검색어 + 상태 필터)
@@ -62,4 +70,20 @@ export async function getAdminMemberById(
   );
 
   return result.rows[0] ?? null;
+}
+
+// 특정 회원의 주문 내역 조회 (최신순)
+export async function getAdminOrdersByMemberId(
+  pool: Pool,
+  memberId: string,
+): Promise<AdminMemberOrderRow[]> {
+  const result = await pool.query<AdminMemberOrderRow>(
+    `SELECT id, total_amount, status, ordered_at
+       FROM orders
+      WHERE member_id = $1
+      ORDER BY ordered_at DESC, id DESC`,
+    [memberId],
+  );
+
+  return result.rows;
 }

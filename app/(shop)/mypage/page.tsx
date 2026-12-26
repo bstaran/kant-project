@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import ProfileSection from "@/components/mypage/profile-section";
 import WithdrawButton from "@/components/mypage/withdraw-button";
+import PasswordChangeForm from "@/components/mypage/password-change-form";
 import { requireUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
 
@@ -49,6 +50,13 @@ export default function Mypage() {
         >
           <MemberInfoSection />
         </Suspense>
+      </section>
+
+      <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
+        <h2 className="mb-3 text-lg font-semibold text-gray-900">
+          비밀번호 변경
+        </h2>
+        <PasswordChangeForm />
       </section>
 
       <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
