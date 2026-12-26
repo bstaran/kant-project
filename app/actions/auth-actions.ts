@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import {
   clearSessionCookie,
+  requireUser,
   setSessionCookie,
   validateSignupForm,
 } from "@/lib/auth";
@@ -107,6 +108,75 @@ export async function loginAction(
 
 // 로그아웃
 export async function logoutAction(): Promise<void> {
+  await clearSessionCookie();
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export type ProfileFormState = {
+  error: string | null;
+  success: boolean;
+};
+
+// 회원정보 수정 (이름, 연락처, 주소)
+export async function updateProfileAction(
+  _prevState: ProfileFormState,
+  formData: FormData,
+): Promise<ProfileFormState> {
+  const user = await requireUser("/mypage");
+
+  const name = String(formData.get("name") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim() || null;
+  const address = String(formData.get("address") ?? "").trim() || null;
+
+  if (!name) {
+    return { error: "이름을 입력해 주세요.", success: false };
+  }
+
+  if (phone) {
+    if (phone.includes("-")) {
+      return {
+        error: "전화번호는 '-' 없이 숫자만 입력해 주세요.",
+        success: false,
+      };
+    }
+    if (!/^\d+$/.test(phone)) {
+      return { error: "전화번호는 숫자만 입력해 주세요.", success: false };
+    }
+  }
+
+  await pool.query(
+    `UPDATE member
+        SET name = $1, phone = $2, address = $3
+      WHERE id = $4`,
+    [name, phone, address, user.id],
+  );
+
+  // 상단 헤더의 "OO님" 표시도 바뀐 이름으로 즉시 갱신
+  await setSessionCookie({
+    id: String(user.id),
+    email: user.email,
+    name,
+    role: user.role,
+  });
+
+  revalidatePath("/", "layout");
+  revalidatePath("/mypage");
+
+  return { error: null, success: true };
+}
+
+// 회원 탈퇴 (status를 WITHDRAWN으로 변경 후 로그아웃)
+export async function withdrawAction(): Promise<void> {
+  const user = await requireUser("/mypage");
+
+  await pool.query(
+    `UPDATE member
+        SET status = 'WITHDRAWN'
+      WHERE id = $1`,
+    [user.id],
+  );
+
   await clearSessionCookie();
   revalidatePath("/", "layout");
   redirect("/");
