@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Bell, CheckCircle2, CircleAlert, RotateCcw } from "lucide-react";
 
+import OrderStatusModal from "@/components/admin/order-status-modal";
 import { useToast } from "@/components/common/toast-provider";
 import BudgetGauge from "@/components/package/budget-gauge";
 import { Badge, OrderStatusBadge } from "@/components/ui/badge";
@@ -300,6 +301,68 @@ export default function BudgetExample() {
           <RotateCcw size={15} />
           초기화
         </button>
+      </div>
+      <CodeSample code={code} />
+    </div>
+  );
+}
+
+export function ModalDemo() {
+  const [open, setOpen] = useState(false);
+  const [scenario, setScenario] = useState<"결제완료" | "배송중" | "저장 실패">("결제완료");
+  const code = `"use client";
+
+import { useState } from "react";
+import Button from "@/components/ui/button";
+import Modal from "@/components/ui/modal";
+
+export default function ModalExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>모달 열기</Button>
+      {open && (
+        <Modal title="안내" confirmLabel="확인"
+          onConfirm={() => setOpen(false)} onClose={() => setOpen(false)}>
+          <p>Esc 키나 닫기 버튼으로 돌아갈 수 있어요.</p>
+        </Modal>
+      )}
+    </>
+  );
+}`;
+
+  return (
+    <div className="guide-panel">
+      <div className="guide-playground">
+        <div className="guide-stage">
+          <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            주문 상태 변경
+          </Button>
+          {open && (
+            <OrderStatusModal
+              orderId="1"
+              status={scenario === "배송중" ? "SHIPPING" : "PAID"}
+              onClose={() => setOpen(false)}
+              onSave={async () => scenario === "저장 실패"
+                ? { ok: false, status: 500, message: "저장에 실패했어요. 다시 시도해 주세요." }
+                : { ok: true, data: null }}
+            />
+          )}
+        </div>
+        <div className="guide-config">
+          <div>
+            <strong>미리보기</strong>
+            <Choices
+              label="모달 예시"
+              options={["결제완료", "배송중", "저장 실패"] as const}
+              selected={scenario}
+              onChange={setScenario}
+            />
+          </div>
+          <p className="text-sm text-gray-600">
+            주문 취소는 한 번 더 확인해요. 저장 중에는 모달을 닫을 수 없어요.
+          </p>
+        </div>
       </div>
       <CodeSample code={code} />
     </div>

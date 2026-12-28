@@ -4,7 +4,7 @@
  * - 상태 목록과 한글 라벨(결제완료/배송중/배송완료/취소)
  * - 어떤 상태에서 어떤 상태로 바꿀 수 있는지(상태 전이 규칙)
  *
- * 규칙은 여기 한 곳에만 두고, 관리자 API(서버)와 관리자 상세 화면(셀렉트 박스)이 같이 씁니다.
+ * 규칙은 여기 한 곳에만 두고, 서버와 관리자 주문 상태 변경 모달이 같이 씁니다.
  * 그래서 규칙을 바꿀 때 이 파일만 고치면 됩니다.
  */
 import type { OrderStatus } from "@/types/order";
@@ -46,14 +46,14 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
 }
 
 /**
- * 현재 상태에서 바꿀 수 있는 상태 목록. 관리자 상세 화면의 셀렉트 박스 옵션으로 씁니다.
+ * 현재 상태에서 바꿀 수 있는 상태 목록. 관리자 주문 상태 변경 모달의 선택지로 씁니다.
  */
 export function getNextOrderStatuses(status: OrderStatus): OrderStatus[] {
   return NEXT_STATUSES[status];
 }
 
 /**
- * current → next 변경이 허용되는지 true/false 로 알려 줍니다. 관리자 API 가 변경 전에 확인합니다.
+ * current → next 변경이 허용되는지 true/false 로 알려 줍니다. 서버가 변경 전에 확인합니다.
  */
 export function canChangeOrderStatus(
   current: OrderStatus,

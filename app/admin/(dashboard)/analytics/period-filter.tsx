@@ -28,11 +28,7 @@ export default function PeriodFilter({ selectedDays }: PeriodFilterProps) {
           key={days}
           href={createPeriodHref(days)}
           aria-current={selectedDays === days ? "page" : undefined}
-          className={`rounded border px-4 py-1.5 text-sm ${
-            selectedDays === days
-              ? "border-gray-800 bg-gray-800 text-white"
-              : "border-gray-300"
-          }`}
+          className="rounded border px-4 py-1.5 text-sm hover:bg-(--warm) active:bg-(--selection)"
         >
           최근 {days}일
         </Link>
