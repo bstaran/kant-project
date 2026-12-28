@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import CancelOrderButton from "@/components/mypage/cancel-order-button";
 import { requireUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
+import { ORDER_STATUS_LABELS } from "@/lib/order-status";
 import type { OrderStatus } from "@/types/order";
 
 type MyOrderRow = {
@@ -11,7 +13,6 @@ type MyOrderRow = {
   ordered_at: Date;
 };
 
-// 1. DB 조회와 목록 렌더링만 별도 컴포넌트로 분리
 async function OrderListSection() {
   const user = await requireUser("/mypage/orders");
 
@@ -46,33 +47,39 @@ async function OrderListSection() {
           key={order.id}
           className="rounded-lg border border-gray-200 bg-white p-5"
         >
-          <Link
-            href={`/mypage/orders/${order.id}`}
-            className="flex items-center justify-between gap-4 hover:opacity-80"
-          >
-            <div>
+          <div className="flex items-start justify-between gap-4">
+            <Link
+              href={`/mypage/orders/${order.id}`}
+              className="flex-1 hover:opacity-80"
+            >
               <p className="text-sm font-semibold text-gray-900">
                 주문번호 #{order.id}
               </p>
               <p className="mt-1 text-xs text-gray-500">
                 {order.ordered_at.toLocaleString("ko-KR")}
               </p>
-            </div>
+            </Link>
 
             <div className="text-right">
               <p className="text-sm font-bold text-gray-900">
                 {order.total_amount.toLocaleString()}원
               </p>
-              <p className="mt-1 text-xs text-gray-600">{order.status}</p>
+              <p className="mt-1 text-xs font-medium text-gray-600">
+                {ORDER_STATUS_LABELS[order.status] ?? order.status}
+              </p>
+              {order.status === "PAID" && (
+                <div className="mt-2">
+                  <CancelOrderButton orderId={String(order.id)} />
+                </div>
+              )}
             </div>
-          </Link>
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-// 2. 페이지 본체는 즉시 보여주고, 목록 부분만 Suspense로 감싸기
 export default function MyOrdersPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
