@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { contrastRatio } from "@/app/design-system/contrast";
@@ -32,6 +34,7 @@ describe("방긋 디자인 토큰", () => {
     ["--ink", "--surface"],
     ["--muted", "--canvas"],
     ["--subtle", "--surface"],
+    ["--subtle", "--soft"],
     ["--selection-ink", "--selection"],
     ["--surface", "--action"],
     ["--surface", "--action-hover"],
@@ -45,5 +48,22 @@ describe("방긋 디자인 토큰", () => {
     expect(
       contrastRatio(DESIGN_TOKENS[text], DESIGN_TOKENS[background]),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(["--surface", "--canvas", "--soft", "--warm"])(
+    "입력창 테두리와 %s 배경의 명암비가 3 이상이다",
+    (background) => {
+      expect(
+        contrastRatio(DESIGN_TOKENS["--border-input"], DESIGN_TOKENS[background]),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it("검색창 입력 예시와 배경의 명암비가 4.5 이상이다", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    const background = css.match(/\.search-bar \{[^}]*background: (#[a-f0-9]{6});/i)?.[1];
+    expect(css).toMatch(/::placeholder \{\s*color: var\(--subtle\);/);
+    expect(background).toBeDefined();
+    expect(contrastRatio(DESIGN_TOKENS["--subtle"], background!)).toBeGreaterThanOrEqual(4.5);
   });
 });

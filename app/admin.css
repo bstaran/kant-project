@@ -171,13 +171,16 @@
 .admin main :is(button, a, input, textarea, select):is(.rounded, .rounded-md) {
   border-radius: var(--round-sm);
 }
-.admin main :is(button, a).border:not([class*="red-"], [aria-current]),
-.admin main :is(input, textarea, select):not(.control) {
+.admin main :is(button, a).border:not([class*="red-"], [aria-current]) {
   border-color: var(--border);
 }
 .admin main :is(input, textarea, select):not(.control) {
+  border-color: var(--border-input);
   background: var(--surface);
   padding: 10px 12px;
+}
+.admin main input[type="submit"] {
+  border-color: var(--border);
 }
 .admin main label {
   font-weight: 620;

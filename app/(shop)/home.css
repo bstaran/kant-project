@@ -381,11 +381,7 @@ body:has(.kit-dialog[open]) {
 }
 .space-finder input {
   height: 48px;
-  border-color: #cee1d7;
   padding-inline: 12px 32px;
-}
-.space-finder input:focus {
-  border-color: var(--focus);
 }
 .space-finder button {
   white-space: nowrap;
