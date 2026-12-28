@@ -11,6 +11,7 @@
  */
 import { ServiceError } from "@/lib/service-error";
 import { withTransaction } from "@/lib/db-types";
+import { isProductSoldOut } from "@/lib/package/package-item-availability";
 import {
   createOrderNotFoundError,
   findOrderWithItems,
@@ -45,29 +46,34 @@ export interface StockShortage {
   available: number;
 }
 
+function isLineSoldOut(line: OrderLineRow): boolean {
+  return isProductSoldOut({ stock: line.stock, status: line.sale_status });
+}
+
 /**
  * 재고가 주문 수량보다 적거나 판매 중이 아닌 상품을 골라냅니다. (빈 배열이면 모두 주문 가능)
  */
 function findStockShortages(lines: OrderLineRow[]): StockShortage[] {
   return lines
-    .filter((line) => line.sale_status !== "ON_SALE" || line.stock < line.quantity)
+    .filter((line) => isLineSoldOut(line) || line.stock < line.quantity)
     .map((line) => ({
       productId: line.product_id,
       name: line.name,
       requested: line.quantity,
-      available: line.sale_status === "ON_SALE" ? line.stock : 0,
+      available: isLineSoldOut(line) ? 0 : line.stock,
     }));
 }
 
 /**
  * 재고 부족 안내 문장. 응답에는 message 만 나가므로 어떤 상품이 몇 개 남았는지 문장에 넣습니다.
- * 예) "재고가 부족해 주문하지 못했어요. 수납 박스 (남은 재고 2개)"
+ * 예) "품절되었거나 재고가 부족해 주문하지 못했어요. 수납 박스 (남은 재고 2개), 스탠드 (품절)"
  */
 function createStockShortageMessage(shortages: StockShortage[]): string {
   const lines = shortages.map(
-    (shortage) => `${shortage.name} (남은 재고 ${shortage.available}개)`,
+    ({ name, available }) =>
+      `${name} (${available > 0 ? `남은 재고 ${available}개` : "품절"})`,
   );
-  return `재고가 부족해 주문하지 못했어요. ${lines.join(", ")}`;
+  return `품절되었거나 재고가 부족해 주문하지 못했어요. ${lines.join(", ")}`;
 }
 
 /**

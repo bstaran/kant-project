@@ -13,6 +13,7 @@ import ProductPurchasePanel from "@/components/products/product-purchase-panel";
 import { ServiceError } from "@/lib/service-error";
 import { pool } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
+import { isProductSoldOut } from "@/lib/package/package-item-availability";
 import { getProduct } from "@/lib/products/product-service";
 
 import type { Product } from "@/types/product";
@@ -37,7 +38,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const product = await findProductOrNotFound(decodeURIComponent(id));
-  const isSoldOut = product.status === "SOLD_OUT" || product.stock <= 0;
+  const isSoldOut = isProductSoldOut(product);
 
   const infoRows: [string, string][] = [
     [

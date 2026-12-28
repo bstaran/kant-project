@@ -105,7 +105,11 @@ describe.skipIf(!hasTestDatabase)("주문 및 모의 결제 서비스", () => {
 
     await expect(
       createOrder(pool, memberId, createInput(["daiso:3"])),
-    ).rejects.toMatchObject({ code: "OUT_OF_STOCK" });
+    ).rejects.toMatchObject({
+      code: "OUT_OF_STOCK",
+      message: expect.stringContaining("칸막이 (품절)"),
+    });
+    expect((await pool.query("SELECT id FROM orders")).rowCount).toBe(0);
   });
 
   it("상품을 고르지 않으면(productIds 없음) 패키지 전체를 주문한다", async () => {

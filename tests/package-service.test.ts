@@ -77,12 +77,63 @@ describe.skipIf(!hasTestDatabase)("자취 패키지 서비스", () => {
   });
 
   it("수량 합이 99개를 넘으면 담지 않는다", async () => {
+    await pool.query("UPDATE product SET stock = 200 WHERE id = 'daiso:1'");
     await addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 98 });
 
     await expect(
       addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 2 }),
     ).rejects.toMatchObject({ status: 409, code: "QUANTITY_LIMIT_EXCEEDED" });
     expect((await getPackage(pool, memberId)).items[0].quantity).toBe(98);
+  });
+
+  it("남은 재고와 같은 수량까지만 담을 수 있다", async () => {
+    await expect(
+      addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 31 }),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: "STOCK_LIMIT_EXCEEDED",
+      message: expect.stringContaining("남은 재고가 30개"),
+    });
+    expect((await getPackage(pool, memberId)).items).toEqual([]);
+
+    await addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 30 });
+    await expect(
+      addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 1 }),
+    ).rejects.toMatchObject({ status: 409, code: "STOCK_LIMIT_EXCEEDED" });
+    expect((await getPackage(pool, memberId)).items[0].quantity).toBe(30);
+  });
+
+  it("수량 변경도 남은 재고를 넘을 수 없다", async () => {
+    await addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 1 });
+
+    await expect(
+      updatePackageItemQuantity(pool, memberId, { productId: "daiso:1", quantity: 31 }),
+    ).rejects.toMatchObject({ status: 409, code: "STOCK_LIMIT_EXCEEDED" });
+    expect((await getPackage(pool, memberId)).items[0].quantity).toBe(1);
+
+    await updatePackageItemQuantity(pool, memberId, { productId: "daiso:1", quantity: 30 });
+    expect((await getPackage(pool, memberId)).items[0].quantity).toBe(30);
+  });
+
+  it("담은 뒤 품절된 상품은 목록에 품절로 남고 수량은 못 바꾸지만 삭제는 된다", async () => {
+    await addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 2 });
+    await pool.query("UPDATE product SET sale_status = 'SOLD_OUT' WHERE id = 'daiso:1'");
+
+    expect((await getPackage(pool, memberId)).items[0].product.status).toBe("SOLD_OUT");
+    await expect(
+      updatePackageItemQuantity(pool, memberId, { productId: "daiso:1", quantity: 1 }),
+    ).rejects.toMatchObject({ status: 409, code: "PRODUCT_NOT_ON_SALE" });
+
+    await removePackageItem(pool, memberId, "daiso:1");
+    expect((await getPackage(pool, memberId)).items).toEqual([]);
+  });
+
+  it("판매 중이어도 재고가 0이면 품절로 거절한다", async () => {
+    await pool.query("UPDATE product SET stock = 0 WHERE id = 'daiso:1'");
+
+    await expect(
+      addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 1 }),
+    ).rejects.toMatchObject({ status: 409, code: "PRODUCT_NOT_ON_SALE" });
   });
 
   it("없는 상품은 404, 품절 상품은 409로 거절한다", async () => {
