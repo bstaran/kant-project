@@ -9,6 +9,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import ProductGrid from "@/components/products/product-grid";
+import RecentlyViewedProducts from "@/components/products/recently-viewed-products";
 import { pool } from "@/lib/db";
 import { listProducts } from "@/lib/products/product-service";
 
@@ -80,6 +81,8 @@ export default function HomePage() {
             <HomeProductSection sort="latest" />
           </Suspense>
         </section>
+
+        <RecentlyViewedProducts />
 
         {/* 공식 추천 패키지 */}
         <Suspense

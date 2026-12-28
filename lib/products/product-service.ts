@@ -203,6 +203,23 @@ export async function listProducts(
   };
 }
 
+// 삭제된 상품은 제외하고 브라우저에서 전달한 순서대로 반환합니다.
+export async function listProductsByIds(
+  db: Queryable,
+  ids: ProductId[],
+): Promise<Product[]> {
+  if (ids.length === 0) return [];
+
+  const result = await db.query<ProductRow>(
+    `SELECT ${PRODUCT_COLUMNS}
+       FROM product p
+      WHERE p.id = ANY($1::text[])
+      ORDER BY array_position($1::text[], p.id)`,
+    [ids],
+  );
+  return result.rows.map(toProduct);
+}
+
 /**
  * 상품 1개 조회. 없으면 404.
  */
