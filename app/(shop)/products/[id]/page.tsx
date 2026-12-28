@@ -10,6 +10,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import ProductPurchasePanel from "@/components/products/product-purchase-panel";
+import { RecordProductView } from "@/components/products/recently-viewed-products";
 import { ServiceError } from "@/lib/service-error";
 import { pool } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
@@ -56,6 +57,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
+      <RecordProductView productId={product.id} />
       <nav className="mb-6 text-sm text-gray-500">
         <Link href="/products" className="hover:underline">
           상품 목록
