@@ -7,7 +7,7 @@
  */
 import Link from "next/link";
 
-import OrderStatusBadge from "@/components/admin/order-status-badge";
+import { OrderStatusBadge } from "@/components/ui/badge";
 import Pagination from "@/components/products/pagination";
 import { formatPrice } from "@/lib/format";
 import { formatDate, formatOrderNumber } from "@/lib/format-order";
@@ -35,7 +35,7 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
 
   return (
     <div>
-      <nav className="flex gap-2" aria-label="주문 상태 필터">
+      <nav className="flex flex-wrap gap-2" aria-label="주문 상태 필터">
         {tabs.map((tab) => (
           <Link
             key={tab.label}
@@ -52,46 +52,48 @@ export default function AdminOrderListView({ orderList, status }: AdminOrderList
         ))}
       </nav>
 
-      <table className="mt-4 w-full border border-gray-300 text-sm">
-        <thead className="bg-gray-100 text-left text-gray-900">
-          <tr>
-            <th className="p-3">주문번호</th>
-            <th className="p-3">주문자</th>
-            <th className="p-3">주문일</th>
-            <th className="p-3">결제 금액</th>
-            <th className="p-3">상태</th>
-            <th className="p-3">상세</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orderList.items.map((order) => (
-            <tr key={order.id} className="border-t border-gray-200 hover:bg-gray-50">
-              <td className="p-3">{formatOrderNumber(order.id)}</td>
-              <td className="p-3">{order.member.name}</td>
-              <td className="p-3">{formatDate(order.orderedAt)}</td>
-              <td className="p-3">{formatPrice(order.totalAmount)}</td>
-              <td className="p-3">
-                <OrderStatusBadge status={order.status} />
-              </td>
-              <td className="p-3">
-                <Link
-                  href={`/admin/orders/${order.id}`}
-                  className="inline-block rounded border border-gray-400 px-3 py-1 hover:bg-gray-100"
-                >
-                  상세
-                </Link>
-              </td>
-            </tr>
-          ))}
-          {orderList.items.length === 0 && (
+      <div className="overflow-x-auto">
+        <table className="order-grid mt-4 w-full border border-gray-300 text-sm">
+          <thead className="bg-gray-100 text-left text-gray-900">
             <tr>
-              <td colSpan={6} className="p-8 text-center text-gray-600">
-                주문이 없어요.
-              </td>
+              <th className="p-3">주문번호</th>
+              <th className="p-3">주문자</th>
+              <th className="p-3">주문일</th>
+              <th className="p-3">결제 금액</th>
+              <th className="p-3">상태</th>
+              <th className="p-3">상세</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {orderList.items.map((order) => (
+              <tr key={order.id} className="border-t border-gray-200 hover:bg-gray-50">
+                <td className="p-3">{formatOrderNumber(order.id)}</td>
+                <td className="p-3">{order.member.name}</td>
+                <td className="p-3">{formatDate(order.orderedAt)}</td>
+                <td className="p-3">{formatPrice(order.totalAmount)}</td>
+                <td className="p-3">
+                  <OrderStatusBadge status={order.status} />
+                </td>
+                <td className="p-3">
+                  <Link
+                    href={`/admin/orders/${order.id}`}
+                    className="inline-block rounded border border-gray-400 px-3 py-1 hover:bg-gray-100"
+                  >
+                    상세
+                  </Link>
+                </td>
+              </tr>
+            ))}
+            {orderList.items.length === 0 && (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-gray-600">
+                  주문이 없어요.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <Pagination
         basePath="/admin/orders"

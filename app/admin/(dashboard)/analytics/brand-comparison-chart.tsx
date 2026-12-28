@@ -5,20 +5,13 @@
  *
  * 원과 점은 단위가 달라 한 차트에 겹치지 않고 둘로 나눕니다.
  */
-import {
-  Bar,
-  BarChart,
-  LabelList,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import { formatPrice } from "@/lib/format";
 import type { BrandComparison } from "@/types/admin";
 
-const BAR_COLOR = "#257de0";
-const LABEL_COLOR = "#4b5563";
+const BAR_COLOR = "#ff7948";
+const LABEL_COLOR = "#605750";
 const MAX_RATING = 5;
 
 function formatAveragePrice(averagePrice: number | null): string {
@@ -65,12 +58,7 @@ function BrandBarChart({ title, bars, maxValue }: BrandBarChartProps) {
               maxBarSize={24}
               isAnimationActive={false}
             >
-              <LabelList
-                dataKey="label"
-                position="right"
-                fill={LABEL_COLOR}
-                fontSize={14}
-              />
+              <LabelList dataKey="label" position="right" fill={LABEL_COLOR} fontSize={14} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -99,11 +87,7 @@ export default function BrandComparisonChart({
   return (
     <div className="relative">
       <div className="grid gap-8 lg:grid-cols-2">
-        <BrandBarChart
-          title="평균 가격 (원)"
-          bars={priceBars}
-          maxValue="dataMax"
-        />
+        <BrandBarChart title="평균 가격 (원)" bars={priceBars} maxValue="dataMax" />
         <BrandBarChart
           title={`평균 평점 (${MAX_RATING}점 만점)`}
           bars={ratingBars}

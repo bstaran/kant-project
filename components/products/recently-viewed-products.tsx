@@ -40,8 +40,8 @@ export default function RecentlyViewedProducts() {
   if (products.length === 0) return null;
 
   return (
-    <section className="mb-10">
-      <h2 className="mb-4 text-2xl font-bold">최근 본 상품</h2>
+    <section className="collection">
+      <h2>최근 본 상품</h2>
       <ProductGrid products={products} />
     </section>
   );

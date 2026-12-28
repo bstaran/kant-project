@@ -9,27 +9,21 @@ import { pool } from "@/lib/db";
 import { requireAdminId } from "@/lib/require-auth";
 import { ServiceError } from "@/lib/service-error";
 
-async function AdminProductEditContent({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function AdminProductEditContent({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   await requireAdminId();
 
   const { id } = await params;
 
-  try {
-    const product = await getAdminProduct(pool, decodeURIComponent(id));
-
-    return <AdminProductForm key={product.id} product={product} />;
-  } catch (error) {
+  const product = await getAdminProduct(pool, decodeURIComponent(id)).catch((error) => {
     if (error instanceof ServiceError && error.status === 404) {
       notFound();
     }
 
     throw error;
-  }
+  });
+
+  return <AdminProductForm key={product.id} product={product} />;
 }
 
 export default function AdminProductEditPage({
@@ -47,17 +41,11 @@ export default function AdminProductEditPage({
       <div className="mb-6">
         <h1 className="text-2xl font-bold">상품 정보 수정</h1>
 
-        <p className="mt-2 text-sm text-gray-600">
-          등록된 상품의 정보를 수정할 수 있습니다.
-        </p>
+        <p className="mt-2 text-sm text-gray-600">등록된 상품의 정보를 수정할 수 있습니다.</p>
       </div>
 
       <Suspense
-        fallback={
-          <p className="text-sm text-gray-600">
-            상품 정보를 불러오는 중이에요.
-          </p>
-        }
+        fallback={<p className="text-sm text-gray-600">상품 정보를 불러오는 중이에요.</p>}
       >
         <AdminProductEditContent params={params} />
       </Suspense>

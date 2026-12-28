@@ -10,11 +10,16 @@ import { formatOrderNumber } from "@/lib/format-order";
 
 import type { OrderDetail } from "@/types/order";
 
+import OrderCelebration from "./order-celebration";
+
 export default function OrderComplete({ order }: { order: OrderDetail }) {
   return (
-    <section className="mx-auto max-w-md rounded-md border border-gray-300 p-8">
-      <h1 className="text-2xl font-bold">주문이 완료되었어요</h1>
-      <p className="mt-2 text-gray-600">주문번호 {formatOrderNumber(order.id)}</p>
+    <section className="order-done mx-auto max-w-lg">
+      <OrderCelebration />
+      <h1 className="text-center">주문이 완료되었어요</h1>
+      <p className="mt-2 text-center text-gray-600">
+        주문번호 {formatOrderNumber(order.id)}
+      </p>
 
       <ul className="mt-6 space-y-2 text-sm">
         {order.items.map((item) => (
@@ -33,10 +38,10 @@ export default function OrderComplete({ order }: { order: OrderDetail }) {
       </div>
 
       <div className="mt-8 flex justify-center gap-3">
-        <Link href="/package" className="rounded border border-gray-400 px-5 py-2 text-sm">
-          장바구니로
+        <Link href="/mypage/orders" className="action action-secondary">
+          주문 내역
         </Link>
-        <Link href="/" className="rounded bg-gray-800 px-5 py-2 text-sm text-white">
+        <Link href="/" className="action">
           홈으로
         </Link>
       </div>

@@ -1,140 +1,109 @@
+"use client";
+
 import Link from "next/link";
+import { useRef } from "react";
+import { ArrowRight, ChevronRight, X } from "lucide-react";
 
-import type { RecommendedPackageDetail } from "@/types/recommended-package";
+import ProductPhoto from "@/components/products/product-photo";
+import { formatPrice } from "@/lib/format";
+import type {
+  RecommendedPackage,
+  RecommendedPackageDetail,
+} from "@/types/recommended-package";
 
-interface RecommendedPackageCardProps {
-  recommendedPackage: RecommendedPackageDetail;
+interface Props {
+  summary: RecommendedPackage;
+  detail?: RecommendedPackageDetail;
 }
 
-export default function RecommendedPackageCard({
-  recommendedPackage,
-}: RecommendedPackageCardProps) {
-  const {
-    name,
-    description,
-    targetBudget,
-    items,
-    totalPrice,
-    totalQuantity,
-    budgetUsage,
-    isAvailable,
-  } = recommendedPackage;
-
-  const isOverBudget = budgetUsage > 100;
+export default function RecommendedPackageCard({ summary, detail }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { name, targetBudget, description, id } = summary;
+  const budget = `${targetBudget / 10000}만원`;
 
   return (
-    <article className="flex h-full flex-col rounded-lg border bg-white p-5">
-      <div className="mb-4">
-        <span className="rounded bg-gray-100 px-3 py-1 text-xs">
-          목표 예산 {targetBudget.toLocaleString("ko-KR")}원
+    <article className={`kit kit-${id}`}>
+      <button
+        className="kit-cover"
+        onClick={() => dialog.current?.showModal()}
+        aria-haspopup="dialog"
+      >
+        <span className="kit-art" aria-hidden="true" />
+        <span className="kit-budget">예산 {budget}</span>
+        <strong>{name}</strong>
+        {detail?.isAvailable && (
+          <span className="kit-price">
+            {detail.items.length}종에 {formatPrice(detail.totalPrice)}
+          </span>
+        )}
+        <span className="kit-open">
+          구성 보기 <ArrowRight size={16} />
         </span>
-
-        <h3 className="mt-3 text-xl font-bold">{name}</h3>
-
-        <p className="mt-2 text-sm text-gray-500">{description}</p>
-      </div>
-
-      {/* 구성 상품 이미지 */}
-      <div className="grid grid-cols-3 gap-2">
-        {items.map(({ product, quantity }) => (
-          <Link
-            key={product.id}
-            href={`/products/${encodeURIComponent(product.id)}`}
-            className="group min-w-0"
-          >
-            <div className="flex aspect-square items-center justify-center overflow-hidden rounded bg-gray-100">
-              {product.imageUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={product.imageUrl}
-                  alt={product.name}
-                  loading="lazy"
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <span className="text-xs text-gray-600">이미지 없음</span>
-              )}
-            </div>
-
-            <p className="mt-2 line-clamp-2 text-xs group-hover:underline">
-              {product.name}
-            </p>
-
-            <p className="mt-1 text-xs text-gray-500">{quantity}개</p>
-          </Link>
-        ))}
-      </div>
-
-      {/* 가격 및 예산 */}
-      <div className="mt-auto pt-5">
-        <div className="border-t pt-4">
-          <p className="text-sm text-gray-500">
-            상품 {items.length}종 · 총 {totalQuantity}개
-          </p>
-
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-sm">패키지 총 금액</span>
-
-            <strong className="text-2xl">
-              {totalPrice.toLocaleString("ko-KR")}원
-            </strong>
-          </div>
-
-          <div className="mt-4">
-            <div className="mb-2 flex justify-between text-xs">
-              <span>예산 사용률</span>
-
-              <span
-                className={
-                  isOverBudget ? "font-bold text-red-600" : "text-gray-600"
-                }
-              >
-                {budgetUsage.toFixed(1)}%
-              </span>
-            </div>
-
-            <div
-              role="progressbar"
-              aria-label="예산 사용률"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.min(100, budgetUsage)}
-              aria-valuetext={`${budgetUsage.toFixed(1)}%`}
-              className="h-2 overflow-hidden rounded-full bg-gray-200"
-            >
-              <div
-                className={`h-full rounded-full ${
-                  isOverBudget ? "bg-red-500" : "bg-neutral-700"
-                }`}
-                style={{
-                  width: `${Math.min(100, budgetUsage)}%`,
-                }}
-              />
-            </div>
-
-            <p className="mt-2 text-right text-xs text-gray-500">
-              {isOverBudget
-                ? `예산 초과 ${(totalPrice - targetBudget).toLocaleString("ko-KR")}원`
-                : `남은 예산 ${(targetBudget - totalPrice).toLocaleString("ko-KR")}원`}
-            </p>
-          </div>
-
-          {!isAvailable && (
-            <p className="mt-3 text-sm text-red-600">
-              일부 구성 상품이 없거나 재고가 부족합니다. 표시된 금액은 조회된
-              상품 기준입니다.
-            </p>
-          )}
-
-          <button
-            type="button"
-            disabled
-            className="mt-5 w-full cursor-not-allowed rounded-md bg-gray-200 py-3 text-sm font-medium text-gray-600"
-          >
-            {isAvailable ? "패키지 담기 · 연동 예정" : "현재 구매 불가"}
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label={name}
+        className="kit-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div className="kit-intro">
+          <span className="kit-art" aria-hidden="true" />
+          <h3>{name}</h3>
+          <p>{description}</p>
+          <button onClick={() => dialog.current?.close()} aria-label="닫기">
+            <X />
           </button>
         </div>
-      </div>
+        <div className="kit-content">
+          {detail ? (
+            <>
+              <p className="font-bold">
+                구성 상품 {detail.items.length}종 / 총 {detail.totalQuantity}개
+              </p>
+              {detail.items.map(({ product, quantity }) => (
+                <Link
+                  key={product.id}
+                  className="kit-row"
+                  href={`/products/${encodeURIComponent(product.id)}`}
+                  onClick={() => dialog.current?.close()}
+                >
+                  <ProductPhoto src={product.imageUrl} name={product.name} />
+                  <span>
+                    {product.name}
+                    <small className="block text-gray-600">{quantity}개</small>
+                  </span>
+                  <strong>{formatPrice(product.price * quantity)}</strong>
+                  <ChevronRight size={18} />
+                </Link>
+              ))}
+              <p className="mt-5 flex items-center justify-between">
+                예산 {budget}
+                <strong className="text-xl">{formatPrice(detail.totalPrice)}</strong>
+              </p>
+              <progress
+                className="w-full"
+                max="100"
+                value={detail.budgetUsage}
+                aria-label="예산 사용률"
+              />
+              <p className={detail.budgetUsage > 100 ? "text-red-600" : "text-gray-600"}>
+                {detail.budgetUsage.toFixed(1)}% 사용 /{" "}
+                {formatPrice(Math.abs(targetBudget - detail.totalPrice))}
+                {detail.budgetUsage > 100 ? " 초과" : " 남음"}
+              </p>
+              <p className="mt-4 text-sm text-gray-600">
+                {detail.isAvailable
+                  ? "상품을 선택하면 상세 화면에서 장바구니에 담을 수 있어요."
+                  : "일부 상품이 없거나 재고가 부족해요. 금액은 조회된 상품 기준이에요."}
+              </p>
+            </>
+          ) : (
+            <p>상품 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+          )}
+        </div>
+      </dialog>
     </article>
   );
 }

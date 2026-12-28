@@ -9,6 +9,8 @@ import {
   updateProductAction,
 } from "@/app/actions/admin-product-actions";
 
+import Button from "@/components/ui/button";
+
 import type { FormEvent, ReactNode } from "react";
 import type { Product } from "@/types/product";
 
@@ -16,8 +18,7 @@ type Props = {
   product?: Product;
 };
 
-const INPUT_CLASS =
-  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-500";
+const INPUT_CLASS = "control w-full text-sm";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -164,9 +165,7 @@ export default function AdminProductForm({ product }: Props) {
       <section className="space-y-4 rounded-lg border p-6">
         <h2 className="text-lg font-semibold">상품 치수 (cm)</h2>
 
-        <p className="text-sm text-gray-500">
-          치수 정보가 없다면 비워 두어도 됩니다.
-        </p>
+        <p className="text-sm text-gray-500">치수 정보가 없다면 비워 두어도 됩니다.</p>
 
         <div className="grid gap-4 md:grid-cols-3">
           {[
@@ -226,9 +225,7 @@ export default function AdminProductForm({ product }: Props) {
               value={isSoldOut ? "SOLD_OUT" : status}
               disabled={isSoldOut}
               onChange={(event) =>
-                setStatus(
-                  event.target.value === "ON_SALE" ? "ON_SALE" : "SOLD_OUT",
-                )
+                setStatus(event.target.value === "ON_SALE" ? "ON_SALE" : "SOLD_OUT")
               }
               className={`${INPUT_CLASS} disabled:bg-gray-100`}
             >
@@ -315,29 +312,19 @@ export default function AdminProductForm({ product }: Props) {
       </section>
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-md bg-red-50 p-4 text-sm text-red-600"
-        >
+        <p role="alert" className="form-error">
           {error}
         </p>
       )}
 
       <div className="flex justify-end gap-3">
-        <Link
-          href="/admin/products"
-          className="rounded-md border px-5 py-2.5 text-sm"
-        >
+        <Link href="/admin/products" className="action action-outline">
           취소
         </Link>
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="rounded-md bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
-        >
+        <Button type="submit" variant="secondary" busy={isPending}>
           {isPending ? "저장 중..." : isEditMode ? "상품 수정" : "상품 등록"}
-        </button>
+        </Button>
       </div>
     </form>
   );

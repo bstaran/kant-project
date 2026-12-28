@@ -10,6 +10,7 @@
 import { ServiceError } from "@/lib/service-error";
 import {
   getCategorySearchValues,
+  isProductCategory,
   toProductCategory,
 } from "@/lib/products/product-category";
 
@@ -239,4 +240,34 @@ export async function getProduct(db: Queryable, productId: ProductId): Promise<P
   }
 
   return toProduct(row);
+}
+
+export type ComparisonProduct = Pick<Product, "id" | "name" | "price" | "brand"> & {
+  width: number;
+  depth: number;
+  height: number;
+};
+
+// 현재 상품을 첫 번째로 두고 같은 브랜드, 비슷한 가로 길이 순으로 비교합니다.
+export async function getSizeComparison(
+  db: Queryable,
+  product: Product,
+): Promise<ComparisonProduct[]> {
+  const { id, name, brand, category, price, width, depth, height } = product;
+  if (!width || !depth || !height || width < 0 || depth < 0 || height < 0) return [];
+
+  const categories = isProductCategory(category)
+    ? getCategorySearchValues(category)
+    : [category];
+  const result = await db.query<ComparisonProduct>(
+    `SELECT id, name, brand, price, width_cm::float8 AS width,
+            depth_cm::float8 AS depth, height_cm::float8 AS height
+       FROM product
+      WHERE id <> $1 AND category = ANY($2::text[])
+        AND width_cm > 0 AND depth_cm > 0 AND height_cm > 0
+      ORDER BY (brand = $3) DESC, ABS(width_cm - $4), id
+      LIMIT 4`,
+    [id, categories, brand, width],
+  );
+  return [{ id, name, brand, price, width, depth, height }, ...result.rows];
 }

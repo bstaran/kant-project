@@ -5,20 +5,13 @@
  *
  * 건수와 금액은 단위가 달라 한 차트에 겹치지 않고 둘로 나눕니다.
  */
-import {
-  Bar,
-  BarChart,
-  LabelList,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import { formatPrice } from "@/lib/format";
 import type { DailySales } from "@/types/admin";
 
-const BAR_COLOR = "#257de0";
-const LABEL_COLOR = "#4b5563";
+const BAR_COLOR = "#ff7948";
+const LABEL_COLOR = "#605750";
 // 막대가 이보다 많으면 막대 위 값이 서로 겹칩니다.
 const MAX_LABELED_DAYS = 7;
 
@@ -44,12 +37,7 @@ interface DailyBarChartProps {
   dataKey: "orderCount" | "salesAmount";
 }
 
-function DailyBarChart({
-  title,
-  total,
-  dailySales,
-  dataKey,
-}: DailyBarChartProps) {
+function DailyBarChart({ title, total, dailySales, dataKey }: DailyBarChartProps) {
   const isLabeled = dailySales.length <= MAX_LABELED_DAYS;
 
   return (
@@ -108,11 +96,7 @@ function DailyBarChart({
   );
 }
 
-export default function DailySalesChart({
-  dailySales,
-}: {
-  dailySales: DailySales[];
-}) {
+export default function DailySalesChart({ dailySales }: { dailySales: DailySales[] }) {
   const totalCount = dailySales.reduce((sum, day) => sum + day.orderCount, 0);
   const totalAmount = dailySales.reduce((sum, day) => sum + day.salesAmount, 0);
 

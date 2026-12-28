@@ -7,7 +7,11 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createOrder } from "@/lib/orders/order-service";
 import { addPackageItem } from "@/lib/package/package-service";
-import { getProduct, listProducts } from "@/lib/products/product-service";
+import {
+  getProduct,
+  getSizeComparison,
+  listProducts,
+} from "@/lib/products/product-service";
 
 import type { ProductQuery } from "@/lib/products/product-service";
 
@@ -133,6 +137,35 @@ describe.skipIf(!hasTestDatabase)("상품 조회 서비스", () => {
     expect((await getProduct(pool, "daiso:3")).width).toBeNull();
   });
 
+  it("현재 상품부터 같은 카테고리의 치수가 등록된 상품만 최대 5개로 비교한다", async () => {
+    const current = await getProduct(pool, "daiso:1");
+    for (const [index, size] of [null, 35.5, 36, 32, 20, 37].entries()) {
+      await insertCatalogProduct({
+        id: "daiso:10" + index,
+        name: "수납함",
+        category: "수납함",
+        brand: "다이소",
+        price: 3000,
+        rating: null,
+        size: size === null ? null : [size, 20, 10],
+        createdAt: "2026-12-02",
+      });
+    }
+    const items = await getSizeComparison(pool, current);
+    expect(ids(items)).toEqual([
+      "daiso:1",
+      "daiso:102",
+      "daiso:101",
+      "daiso:105",
+      "daiso:103",
+    ]);
+    expect(items[2].width).toBe(35.5);
+    expect(await getSizeComparison(pool, { ...current, depth: null })).toEqual([]);
+    expect(ids(await getSizeComparison(pool, await getProduct(pool, "ikea:2")))).toEqual([
+      "ikea:2",
+    ]);
+  });
+
   it("없는 상품은 404", async () => {
     await expect(getProduct(pool, "none")).rejects.toMatchObject({ status: 404 });
   });
@@ -141,9 +174,9 @@ describe.skipIf(!hasTestDatabase)("상품 조회 서비스", () => {
     expect(ids((await listProducts(pool, { ...BASE_QUERY, q: "수납" })).items)).toEqual([
       "daiso:1",
     ]);
-    expect(ids((await listProducts(pool, { ...BASE_QUERY, q: "자취필수" })).items)).toEqual([
-      "daiso:1",
-    ]);
+    expect(ids((await listProducts(pool, { ...BASE_QUERY, q: "자취필수" })).items)).toEqual(
+      ["daiso:1"],
+    );
     expect(ids((await listProducts(pool, { ...BASE_QUERY, q: "led" })).items)).toEqual([
       "ikea:2",
     ]);
@@ -171,9 +204,9 @@ describe.skipIf(!hasTestDatabase)("상품 조회 서비스", () => {
     expect(
       ids((await listProducts(pool, { ...BASE_QUERY, category: "주방 정리용품" })).items),
     ).toEqual(["daiso:3"]);
-    expect(ids((await listProducts(pool, { ...BASE_QUERY, category: "조명" })).items)).toEqual([
-      "ikea:2",
-    ]);
+    expect(
+      ids((await listProducts(pool, { ...BASE_QUERY, category: "조명" })).items),
+    ).toEqual(["ikea:2"]);
   });
 
   it("치수 필터는 세 치수가 모두 들어가는 상품만 (치수 없는 상품 제외)", async () => {
@@ -209,7 +242,9 @@ describe.skipIf(!hasTestDatabase)("상품 조회 서비스", () => {
     await createOrder(pool, memberId, { ...shipping, productIds: null });
     await addPackageItem(pool, memberId, { productId: "daiso:1", quantity: 9 });
     const cancelled = await createOrder(pool, memberId, { ...shipping, productIds: null });
-    await pool.query("UPDATE orders SET status = 'CANCELLED' WHERE id = $1", [cancelled.id]);
+    await pool.query("UPDATE orders SET status = 'CANCELLED' WHERE id = $1", [
+      cancelled.id,
+    ]);
 
     expect(
       ids((await listProducts(pool, { ...BASE_QUERY, sort: "popular" })).items),

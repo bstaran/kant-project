@@ -29,10 +29,12 @@ async function SearchResult({ searchParams }: { searchParams: Promise<SearchPara
 
   if (result.totalCount === 0) {
     return (
-      <div className="rounded border border-gray-200 py-16 text-center">
+      <div className="empty-view">
+        <span className="puppy" aria-hidden="true" />
         <p className="font-semibold">&lsquo;{filter.q}&rsquo;에 대한 검색 결과가 없어요.</p>
         <p className="mt-2 text-sm text-gray-500">
-          철자를 확인하거나 &lsquo;수납&rsquo;, &lsquo;조명&rsquo;처럼 더 짧은 단어로 검색해 보세요.
+          철자를 확인하거나 &lsquo;수납&rsquo;, &lsquo;조명&rsquo;처럼 더 짧은 단어로 검색해
+          보세요.
         </p>
         <Link href="/products" className="mt-4 inline-block text-sm underline">
           전체 상품 보기
@@ -60,7 +62,7 @@ async function SearchResult({ searchParams }: { searchParams: Promise<SearchPara
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <main className="mx-auto max-w-7xl px-6 py-8">
+    <main className="wrap py-8">
       <h1 className="mb-6 text-2xl font-bold">검색 결과</h1>
       <Suspense fallback={<p className="text-gray-500">검색 중이에요.</p>}>
         <SearchResult searchParams={searchParams} />

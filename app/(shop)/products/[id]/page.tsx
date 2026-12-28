@@ -4,23 +4,36 @@
  * 이미지, 브랜드, 품번, 가격, 평점, 치수(cm), 판매 상태와 재고, 수량 선택 + 장바구니 담기, 설명을 보여 줍니다.
  * 상품 id 에 ":" 가 있어 주소에서는 인코딩된 값(daiso%3A1024076)으로 들어오므로 decode 해서 씁니다.
  */
+import { ChevronRight, Star } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import ProductPurchasePanel from "@/components/products/product-purchase-panel";
 import { RecordProductView } from "@/components/products/recently-viewed-products";
+import { isProductSoldOut } from "@/lib/package/package-item-availability";
+import ProductPhoto from "@/components/products/product-photo";
+import ProductPurchasePanel from "@/components/products/product-purchase-panel";
+import SizeGuide from "@/components/products/size-guide";
+import { Badge } from "@/components/ui/badge";
 import { ServiceError } from "@/lib/service-error";
 import { pool } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { isProductSoldOut } from "@/lib/package/package-item-availability";
-import { getProduct } from "@/lib/products/product-service";
+import { getProduct, getSizeComparison } from "@/lib/products/product-service";
 
 import type { Product } from "@/types/product";
 
-function formatDimension(value: number | null): string {
-  return value === null ? "-" : String(value);
+import { getDimensions } from "./dimensions";
+import { ProductGallery, ShelfCheck } from "./product-views";
+import SizeChart from "./size-chart";
+import "./detail.css";
+
+async function SizeComparison({ product }: { product: Product }) {
+  const items = await getSizeComparison(pool, product).catch(() => null);
+  if (!items)
+    return <p className="mt-8 text-sm text-gray-600">크기 비교를 불러오지 못했어요.</p>;
+  if (!items.length) return null;
+  return <SizeChart items={items} category={product.category} />;
 }
 
 // 없는 상품이면 Next.js 404 화면(app/not-found.tsx)을 보여 줍니다.
@@ -39,30 +52,26 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const product = await findProductOrNotFound(decodeURIComponent(id));
+  const size = getDimensions(product);
   const isSoldOut = isProductSoldOut(product);
 
-  const infoRows: [string, string][] = [
-    [
-      "평점",
-      product.rating === null
-        ? "평점 없음"
-        : `${product.rating.toFixed(1)} / 5`,
-    ],
-    [
-      "치수",
-      `가로 ${formatDimension(product.width)} × 깊이 ${formatDimension(product.depth)} × 높이 ${formatDimension(product.height)} cm`,
-    ],
-    ["판매 상태", isSoldOut ? "품절" : `판매중 · 재고 ${product.stock}개`],
-  ];
+  const dimensions = [
+    ["가로", product.width],
+    ["깊이", product.depth],
+    ["높이", product.height],
+  ] as const;
 
   return (
     <>
       <RecordProductView productId={product.id} />
-      <nav className="mb-6 text-sm text-gray-500">
+      <nav
+        className="mb-5 flex items-center gap-2 text-sm text-gray-600"
+        aria-label="상품 경로"
+      >
         <Link href="/products" className="hover:underline">
-          상품 목록
+          전체 상품
         </Link>
-        {" › "}
+        <ChevronRight size={15} aria-hidden="true" />
         <Link
           href={`/products?category=${encodeURIComponent(product.category)}`}
           className="hover:underline"
@@ -71,53 +80,61 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
         </Link>
       </nav>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        <div className="flex aspect-square items-center justify-center overflow-hidden rounded border border-gray-200 bg-gray-100">
-          {product.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="h-full w-full object-contain"
-            />
-          ) : (
-            <span className="text-sm text-gray-600">상품 이미지</span>
-          )}
-        </div>
-
-        <div>
-          <p className="text-sm text-gray-500">
-            {product.brand} · 품번 {product.productCode}
+      <div className="detail-view">
+        {size ? (
+          <ProductGallery
+            key={product.id}
+            size={size}
+            src={product.imageUrl}
+            name={product.name}
+          />
+        ) : (
+          <ProductPhoto src={product.imageUrl} name={product.name} zoomable />
+        )}
+        <div className="product-info">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span className="font-bold text-orange-700">{product.brand}</span>
+            <span className="text-gray-500">품번 {product.productCode}</span>
+          </div>
+          <h1 className="mt-2">{product.name}</h1>
+          <p className="mt-3 flex items-center gap-1 text-sm font-semibold">
+            <Star size={19} fill="#ffb626" stroke="none" aria-hidden="true" />
+            <span className="sr-only">평점</span>
+            {product.rating === null ? "평점 없음" : `${product.rating.toFixed(1)} / 5`}
           </p>
-          <h1 className="mt-2 text-2xl font-bold">{product.name}</h1>
-          <p className="mt-3 text-2xl font-bold">
-            {formatPrice(product.price)}
-          </p>
-
-          <dl className="mt-6 space-y-2 text-sm">
-            {infoRows.map(([label, value]) => (
-              <div key={label} className="flex gap-4">
-                <dt className="w-16 shrink-0 text-gray-500">{label}</dt>
-                <dd
-                  className={
-                    label === "판매 상태" && isSoldOut
-                      ? "text-red-600"
-                      : undefined
-                  }
-                >
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-3xl font-extrabold">{formatPrice(product.price)}</p>
+            <Badge tone={isSoldOut ? "danger" : "success"}>
+              {isSoldOut ? "품절" : `판매중 / 재고 ${product.stock}개`}
+            </Badge>
+          </div>
+          <div className={size ? "measurements compact-size" : "measurements"}>
+            {!size && <SizeGuide />}
+            <dl aria-label="상품 크기">
+              {dimensions.map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value === null ? "미등록" : `${value} cm`}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
           <ProductPurchasePanel
             productId={product.id}
+            price={product.price}
             stock={product.stock}
             isSoldOut={isSoldOut}
           />
+          {size && <ShelfCheck key={product.id} size={size} />}
         </div>
       </div>
+
+      <Suspense
+        fallback={<p className="mt-8 text-gray-600">상품 크기를 비교하고 있어요.</p>}
+      >
+        <SizeComparison product={product} />
+      </Suspense>
 
       <section className="mt-12 border-t border-gray-200 pt-6">
         <h2 className="text-lg font-semibold">상품 설명</h2>
@@ -129,7 +146,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
             {product.tags.map((tag) => (
               <li
                 key={tag}
-                className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600"
+                className="rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-600"
               >
                 #{tag}
               </li>
@@ -141,16 +158,10 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-export default function ProductDetailPage({
-  params,
-}: PageProps<"/products/[id]">) {
+export default function ProductDetailPage({ params }: PageProps<"/products/[id]">) {
   return (
     <main className="mx-auto max-w-6xl px-6 py-8">
-      <Suspense
-        fallback={
-          <p className="text-gray-500">상품 정보를 불러오는 중이에요.</p>
-        }
-      >
+      <Suspense fallback={<p className="text-gray-500">상품 정보를 불러오는 중이에요.</p>}>
         <ProductDetail params={params} />
       </Suspense>
     </main>

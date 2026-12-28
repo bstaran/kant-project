@@ -19,7 +19,10 @@ import {
   updateQuantityAction,
   updateTargetBudgetAction,
 } from "@/app/actions/package-actions";
+import ProductPhoto from "@/components/products/product-photo";
 import { useToast } from "@/components/common/toast-provider";
+import Button from "@/components/ui/button";
+import QuantityStepper from "@/components/ui/quantity-stepper";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
 import {
@@ -125,7 +128,9 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
     );
   }
 
-  const orderableItems = summary.items.filter((item) => getUnavailableReason(item) === null);
+  const orderableItems = summary.items.filter(
+    (item) => getUnavailableReason(item) === null,
+  );
   const selectedItems = orderableItems.filter((item) => !uncheckedIds.has(item.product.id));
   const selectedAmount = selectedItems.reduce((sum, item) => sum + getLineTotal(item), 0);
   const isAllChecked =
@@ -141,41 +146,46 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
 
   return (
     <div>
-      <section className="rounded-md border border-gray-300 p-5">
-        <label htmlFor="target-budget" className="text-sm">
-          목표 예산 (원)
-        </label>
-        <div className="mt-2 flex gap-2">
-          <input
-            id="target-budget"
-            inputMode="numeric"
-            value={budgetInput}
-            onChange={(event) => setBudgetInput(event.target.value)}
-            placeholder="50,000"
-            className="w-48 rounded border border-gray-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="button"
-            onClick={handleBudgetSave}
-            disabled={isBusy}
-            className="rounded border border-gray-400 px-4 text-sm disabled:opacity-50"
-          >
-            예산 저장
-          </button>
+      <section className="budget-panel">
+        <div>
+          <label htmlFor="target-budget" className="text-sm">
+            목표 예산 (원)
+          </label>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="target-budget"
+              inputMode="numeric"
+              value={budgetInput}
+              onChange={(event) => setBudgetInput(event.target.value)}
+              placeholder="50,000"
+              className="control w-40 text-base"
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={isBusy}
+              onClick={handleBudgetSave}
+            >
+              예산 저장
+            </Button>
+          </div>
         </div>
-
-        <BudgetGauge totalAmount={summary.totalAmount} targetBudget={summary.targetBudget} />
+        <BudgetGauge
+          totalAmount={summary.totalAmount}
+          targetBudget={summary.targetBudget}
+        />
       </section>
 
       {summary.items.length === 0 ? (
-        <div className="mt-6 rounded-md border border-gray-300 py-12 text-center text-gray-500">
-          <p>패키지가 비어 있어요.</p>
-          <Link href="/products" className="mt-3 inline-block text-sm underline">
+        <div className="mt-6 empty-view">
+          <span className="puppy basket" aria-hidden="true" />
+          <p>장바구니가 비어 있어요.</p>
+          <Link href="/products" className="action mt-4">
             상품 둘러보기
           </Link>
         </div>
       ) : (
-        <table className="mt-6 w-full border border-gray-300 text-sm">
+        <table className="cart-table mt-6 w-full text-sm">
           <thead className="bg-gray-100 text-left">
             <tr>
               <th className="w-10 p-3">
@@ -196,79 +206,62 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
           </thead>
           <tbody>
             {summary.items.map((item) => {
-              const isSoldOut = isProductSoldOut(item.product);
-              const maxQuantity = getMaxQuantity(item.product.stock);
               const unavailableReason = getUnavailableReason(item);
-
+              const maxQuantity = getMaxQuantity(item.product.stock);
               return (
                 <tr key={item.product.id} className="border-t border-gray-200">
                   <td className="p-3">
                     <input
                       type="checkbox"
                       aria-label={`${item.product.name} 선택`}
-                      checked={unavailableReason === null && !uncheckedIds.has(item.product.id)}
-                      disabled={unavailableReason !== null}
+                      disabled={!!unavailableReason}
+                      checked={!unavailableReason && !uncheckedIds.has(item.product.id)}
                       onChange={() => handleCheckToggle(item.product.id)}
                     />
                   </td>
                   <td className="p-3">
-                    <div className={`flex items-center gap-3 ${isSoldOut ? "text-gray-500" : ""}`}>
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden bg-gray-100">
-                        {item.product.imageUrl && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.product.imageUrl} alt="" className="h-full w-full object-contain" />
-                        )}
-                      </div>
+                    <div className="flex items-center gap-3">
+                      <ProductPhoto src={item.product.imageUrl} name={item.product.name} />
                       <div>
-                        <p>{item.product.name}</p>
+                        <Link
+                          className="font-semibold hover:underline"
+                          href={"/products/" + encodeURIComponent(item.product.id)}
+                        >
+                          {item.product.name}
+                        </Link>
                         {unavailableReason && (
-                          <p className="text-xs font-semibold text-red-600">
-                            {unavailableReason}
-                          </p>
+                          <p className="text-xs text-red-600">{unavailableReason}</p>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="p-3">{formatPrice(item.product.price)}</td>
                   <td className="p-3">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        aria-label={`${item.product.name} 수량 빼기`}
-                        onClick={() =>
-                          // 재고보다 많이 담겨 있으면 한 번에 남은 재고까지 줄입니다.
-                          handleQuantityChange(
-                            item.product.id,
-                            Math.min(item.quantity - 1, maxQuantity),
-                          )
-                        }
-                        disabled={isBusy || isSoldOut || item.quantity <= 1}
-                        className="h-7 w-7 rounded border border-gray-300 disabled:opacity-40"
-                      >
-                        -
-                      </button>
-                      <span className="w-6 text-center">{item.quantity}</span>
-                      <button
-                        type="button"
-                        aria-label={`${item.product.name} 수량 더하기`}
-                        onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)}
-                        disabled={isBusy || isSoldOut || item.quantity >= maxQuantity}
-                        className="h-7 w-7 rounded border border-gray-300 disabled:opacity-40"
-                      >
-                        +
-                      </button>
-                    </div>
+                    <span className="sr-only">단가 </span>
+                    {formatPrice(item.product.price)}
+                  </td>
+                  <td className="p-3">
+                    <QuantityStepper
+                      compact
+                      quantity={item.quantity}
+                      name={item.product.name}
+                      disabled={isBusy || isProductSoldOut(item.product)}
+                      max={maxQuantity}
+                      onChange={(next) =>
+                        handleQuantityChange(item.product.id, Math.min(next, maxQuantity))
+                      }
+                    />
                   </td>
                   <td className="p-3">{formatPrice(getLineTotal(item))}</td>
                   <td className="p-3 text-right">
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
+                      variant="outline"
                       onClick={() => handleItemRemove(item.product.id)}
+                      aria-label={`${item.product.name} 삭제`}
                       disabled={isBusy}
-                      className="rounded border border-gray-300 px-3 py-1 disabled:opacity-50"
                     >
                       삭제
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               );
@@ -288,28 +281,26 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
         </table>
       )}
 
-      <div className="mt-6 flex items-center justify-between">
-        <button
-          type="button"
+      <div className="cart-actions mt-6 flex items-center justify-between">
+        <Button
+          variant="outline"
+          size="sm"
           onClick={handleClearClick}
           disabled={isBusy || summary.items.length === 0}
-          className="rounded border border-gray-400 px-4 py-2 text-sm disabled:opacity-50"
         >
           전체 비우기
-        </button>
+        </Button>
 
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-600">
-            선택 {selectedItems.length}개 · {formatPrice(selectedAmount)}
+            선택 {selectedItems.length}개 / {formatPrice(selectedAmount)}
           </span>
-          <button
-            type="button"
+          <Button
             onClick={handleOrderClick}
             disabled={isBusy || selectedItems.length === 0}
-            className="rounded bg-gray-800 px-10 py-3 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
           >
             주문하기
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,100 +1,120 @@
-/**
- * 메인 페이지 (와이어프레임 1페이지)
- *
- * 배너 + 추천 상품(평점 높은 순 3개) + 신상품(최근 등록 순 3개)을 Supabase product 테이블에서 읽습니다.
- * NOTE: 공식 추천 패키지는 조회 경로와 테이블이 아직 정해지지 않아 자리만 두었습니다.
- */
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ChevronRight, Search } from "lucide-react";
 
-import ProductGrid from "@/components/products/product-grid";
+import RecommendedPackageSection from "@/components/package/recommended-package-section";
+import DimensionFields from "@/components/products/dimension-fields";
+import Button from "@/components/ui/button";
 import RecentlyViewedProducts from "@/components/products/recently-viewed-products";
+import ProductGrid from "@/components/products/product-grid";
 import { pool } from "@/lib/db";
 import { listProducts } from "@/lib/products/product-service";
-
 import type { ProductSort } from "@/types/product";
-import RecommendedPackageSection from "@/components/package/recommended-package-section";
 
-const HOME_SECTION_SIZE = 3;
+import Welcome from "./welcome";
+import "./home.css";
 
-// DB 를 읽는 부분. 재고/평점이 바뀌면 바로 보여야 하므로 캐시하지 않고 요청 때마다 읽습니다.
-async function HomeProductSection({ sort }: { sort: ProductSort }) {
+async function HomeProducts({ sort }: { sort: ProductSort }) {
   await connection();
-  const { items } = await listProducts(pool, {
-    sort,
-    page: 1,
-    limit: HOME_SECTION_SIZE,
-  });
-
-  if (items.length === 0) {
-    return <p className="text-sm text-gray-500">아직 등록된 상품이 없어요.</p>;
+  const result = await listProducts(pool, { sort, page: 1, limit: 4 }).catch(() => null);
+  if (!result) {
+    return <p role="status">상품을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>;
   }
-
-  return <ProductGrid products={items} />;
+  return result.items.length ? (
+    <ProductGrid products={result.items} />
+  ) : (
+    <p>아직 등록된 상품이 없어요.</p>
+  );
 }
 
-function SectionFallback() {
-  return <p className="text-sm text-gray-500">상품을 불러오는 중이에요.</p>;
+function Collection({
+  id,
+  name,
+  sort,
+  icon,
+}: {
+  id: string;
+  name: string;
+  sort: ProductSort;
+  icon: string;
+}) {
+  return (
+    <section id={id} className="collection">
+      <div className="flex items-center justify-between">
+        <h2>
+          <Image
+            src={`/banggut/icons/${icon}.webp`}
+            alt=""
+            unoptimized
+            width={40}
+            height={40}
+          />
+          {name}
+        </h2>
+        <Link href={`/products?sort=${sort}`}>
+          전체 보기 <ChevronRight size={16} />
+        </Link>
+      </div>
+      <Suspense
+        fallback={<div className="product-loading" aria-label="상품 불러오는 중" />}
+      >
+        <HomeProducts sort={sort} />
+      </Suspense>
+    </section>
+  );
+}
+
+function SpaceFinder() {
+  return (
+    <section className="space-finder" aria-labelledby="space-title">
+      <div>
+        <Image
+          src="/banggut/icons/measure.webp"
+          width={128}
+          height={128}
+          unoptimized
+          alt=""
+        />
+        <div>
+          <h2 id="space-title">내 공간에 쏙 들어갈까?</h2>
+          <p>
+            공간의 크기를 입력해 보세요. <br />
+            아는 치수만 넣어도 돼요.
+          </p>
+        </div>
+      </div>
+      <form action="/products" aria-labelledby="space-title">
+        <DimensionFields showUnit />
+        <Button type="submit" variant="secondary">
+          <Search size={18} aria-hidden="true" />
+          맞는 상품 찾기
+        </Button>
+      </form>
+    </section>
+  );
 }
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-white text-gray-900">
-      <div className="mx-auto max-w-7xl px-6 py-8">
-        {/* 메인 배너 */}
-        <section className="mb-10">
-          <div className="flex aspect-[4/1] items-center justify-center border border-gray-300 bg-gray-200 text-gray-600">
-            배너 이미지
-          </div>
-
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <p className="text-lg">내 공간과 예산에 딱 맞는 자취방 꿀템</p>
-
-            <Link
-              href="/products"
-              className="shrink-0 rounded bg-gray-800 px-5 py-3 text-sm text-white hover:bg-gray-700"
-            >
-              전체 상품 보기
-            </Link>
-          </div>
-        </section>
-
-        {/* 추천 상품 */}
-        <section className="mb-10">
-          <div className="mb-4 flex items-center gap-3">
-            <h2 className="text-2xl font-bold">추천 상품</h2>
-            <span className="text-sm text-gray-500">평점 높은 순</span>
-          </div>
-          <Suspense fallback={<SectionFallback />}>
-            <HomeProductSection sort="rating-desc" />
-          </Suspense>
-        </section>
-
-        {/* 신상품 */}
-        <section className="mb-10">
-          <div className="mb-4 flex items-center gap-3">
-            <h2 className="text-2xl font-bold">신상품</h2>
-            <span className="text-sm text-gray-500">최근 등록 순</span>
-          </div>
-          <Suspense fallback={<SectionFallback />}>
-            <HomeProductSection sort="latest" />
-          </Suspense>
-        </section>
-
-        <RecentlyViewedProducts />
-
-        {/* 공식 추천 패키지 */}
+    <main className="wrap home">
+      <Welcome />
+      <section id="packages" className="collection">
+        <h2>
+          <Image src="/banggut/icons/gift.webp" alt="" unoptimized width={40} height={40} />
+          예산별 추천 패키지
+        </h2>
         <Suspense
-          fallback={
-            <p className="text-sm text-gray-500">
-              추천 패키지를 불러오는 중이에요.
-            </p>
-          }
+          fallback={<div className="kit-loading" aria-label="패키지 불러오는 중" />}
         >
           <RecommendedPackageSection />
         </Suspense>
-      </div>
+      </section>
+      <Collection id="picks" name="평점 높은 꿀템" sort="rating-desc" icon="star" />
+      <RecentlyViewedProducts />
+      <SpaceFinder />
+      <Collection id="new" name="새로 들어온 상품" sort="latest" icon="new" />
     </main>
   );
 }
