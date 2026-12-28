@@ -1,66 +1,45 @@
 import Link from "next/link";
+import { Ruler, Star } from "lucide-react";
 
+import AddToPackageButton from "@/components/package/add-to-package-button";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/types/product";
 
-interface ProductCardProps {
-  product: Product;
-}
+import ProductPhoto from "./product-photo";
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product }: { product: Product }) {
   const isSoldOut = product.status === "SOLD_OUT" || product.stock <= 0;
 
   return (
-    <Link
-      href={`/products/${encodeURIComponent(product.id)}`}
-      className="block overflow-hidden rounded-md border border-gray-300 bg-white p-3 transition hover:shadow-md"
-    >
-      {/* 상품 이미지 */}
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-gray-100">
-        {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            className="h-full w-full object-contain"
-            loading="lazy"
-          />
-        ) : (
-          <span className="text-sm text-gray-600">상품 이미지</span>
-        )}
-
-        {isSoldOut && (
-          <span className="absolute left-2 top-2 rounded bg-gray-800 px-2 py-1 text-xs text-white">
-            품절
+    <article className="product-card">
+      <ProductPhoto src={product.imageUrl} name={product.name} />
+      {isSoldOut ? (
+        <span className="sold-out">품절</span>
+      ) : (
+        <AddToPackageButton productId={product.id} compactLabel={product.name} />
+      )}
+      <div className="product-summary">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-sm">
+          <b>{product.brand}</b>
+          <span className="flex items-center gap-1 font-semibold text-gray-700">
+            <Star size={16} fill="#ffb626" stroke="none" />
+            {product.rating?.toFixed(1) ?? "평점 없음"}
           </span>
-        )}
+        </div>
+        <h3>
+          <Link href={`/products/${encodeURIComponent(product.id)}`}>
+            <span className="line-clamp-2">{product.name}</span>
+          </Link>
+        </h3>
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-600">
+          <Ruler size={14} aria-hidden="true" />
+          <span>
+            <span className="sr-only">가로, 깊이, 높이 순서로 </span>
+            {product.width ?? "-"} × {product.depth ?? "-"} × {product.height ?? "-"} cm
+          </span>
+        </p>
+        <strong className="mt-auto block pt-2 text-xl">{formatPrice(product.price)}</strong>
       </div>
-
-      {/* 브랜드 및 카테고리 */}
-      <p className="mt-3 text-sm text-gray-500">
-        {product.brand} · {product.category}
-      </p>
-
-      {/* 상품명 */}
-      <h3 className="mt-2 line-clamp-2 min-h-12 font-semibold text-gray-900">
-        {product.name}
-      </h3>
-
-      {/* 상품 치수 */}
-      <p className="mt-1 text-xs text-gray-500">
-        {product.width ?? "-"} × {product.depth ?? "-"} × {product.height ?? "-"} cm
-      </p>
-
-      {/* 가격 및 평점 */}
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="font-bold text-gray-900">
-          {formatPrice(product.price)}
-        </span>
-
-        <span className="text-sm text-gray-500">
-          {product.rating === null ? "평점 없음" : `★ ${product.rating.toFixed(1)}`}
-        </span>
-      </div>
-    </Link>
+    </article>
   );
 }

@@ -16,6 +16,8 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { createOrderAction } from "@/app/actions/order-actions";
+import Button from "@/components/ui/button";
+import TextField from "@/components/ui/text-field";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
 import { getUnavailableReason } from "@/lib/package/package-item-availability";
@@ -23,16 +25,23 @@ import { getUnavailableReason } from "@/lib/package/package-item-availability";
 import type { FormEvent } from "react";
 import type { PackageItem } from "@/types/package";
 
-const INPUT_CLASS_NAME =
-  "rounded border border-gray-400 bg-white px-3 py-2 font-normal text-gray-900 placeholder:text-gray-500";
-
 export default function OrderForm({ items }: { items: PackageItem[] }) {
   const router = useRouter();
   const [receiverName, setReceiverName] = useState("");
   const [receiverPhone, setReceiverPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [showMissing, setShowMissing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const missing = [
+    { name: "receiver", value: receiverName },
+    { name: "phone", value: receiverPhone },
+    { name: "address", value: shippingAddress },
+  ].find(({ value }) => !value.trim());
+  const error = showMissing
+    ? missing && "배송지와 연락처를 모두 입력해 주세요."
+    : errorMessage;
+
   // NOTE: state 반영 전 빠른 연타까지 막기 위해 ref로 한 번 더 잠급니다.
   const isSubmittingRef = useRef(false);
 
@@ -50,11 +59,15 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
       return;
     }
 
-    if (!receiverName.trim() || !receiverPhone.trim() || !shippingAddress.trim()) {
-      setErrorMessage("배송지와 연락처를 모두 입력해 주세요.");
+    if (missing) {
+      setShowMissing(true);
+      event.currentTarget
+        .querySelector<HTMLInputElement>(`[name="${missing.name}"]`)
+        ?.focus();
       return;
     }
 
+    setShowMissing(false);
     isSubmittingRef.current = true;
     setIsSubmitting(true);
     setErrorMessage("");
@@ -95,7 +108,7 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
   const totalAmount = items.reduce((sum, item) => sum + getLineTotal(item), 0);
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form className="checkout-form" onSubmit={handleSubmit} noValidate>
       <h2 className="mb-3 text-lg font-semibold">주문 상품</h2>
       <table className="w-full border border-gray-300 text-sm">
         <thead className="bg-gray-100 text-left text-gray-900">
@@ -142,51 +155,62 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">배송 정보</h2>
       <div className="grid gap-4">
-        <label className="grid gap-1 text-sm font-medium">
-          받는 사람
-          <input
-            value={receiverName}
-            onChange={(event) => setReceiverName(event.target.value)}
-            maxLength={50}
-            className={INPUT_CLASS_NAME}
-          />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          연락처
-          <input
-            type="tel"
-            value={receiverPhone}
-            onChange={(event) => setReceiverPhone(event.target.value)}
-            placeholder="010-0000-0000"
-            maxLength={20}
-            className={INPUT_CLASS_NAME}
-          />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          주소
-          <input
-            value={shippingAddress}
-            onChange={(event) => setShippingAddress(event.target.value)}
-            maxLength={255}
-            className={INPUT_CLASS_NAME}
-          />
-        </label>
+        <TextField
+          label="받는 사람"
+          name="receiver"
+          value={receiverName}
+          maxLength={50}
+          onChange={(event) => setReceiverName(event.target.value)}
+          required
+          autoComplete="shipping name"
+          error={
+            showMissing && !receiverName.trim() ? "받는 사람을 입력해 주세요." : undefined
+          }
+        />
+        <TextField
+          label="연락처"
+          name="phone"
+          type="tel"
+          value={receiverPhone}
+          maxLength={20}
+          onChange={(event) => setReceiverPhone(event.target.value)}
+          required
+          autoComplete="shipping tel"
+          placeholder="010-0000-0000"
+          error={
+            showMissing && !receiverPhone.trim() ? "연락처를 입력해 주세요." : undefined
+          }
+        />
+        <TextField
+          label="주소"
+          name="address"
+          value={shippingAddress}
+          maxLength={255}
+          onChange={(event) => setShippingAddress(event.target.value)}
+          required
+          autoComplete="shipping street-address"
+          error={
+            showMissing && !shippingAddress.trim() ? "주소를 입력해 주세요." : undefined
+          }
+        />
       </div>
 
-      {errorMessage && (
-        <p role="alert" className="mt-4 text-sm text-red-600">
-          {errorMessage}
+      {error && (
+        <p role="alert" className="form-error mt-4">
+          {error}
         </p>
       )}
 
       <div className="mt-8 flex justify-end">
-        <button
+        <Button
           type="submit"
-          disabled={isSubmitting || hasUnavailableItem}
-          className="rounded bg-gray-800 px-12 py-3 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
+          size="lg"
+          busy={isSubmitting}
+          disabled={hasUnavailableItem}
+          className="w-full"
         >
-          {isSubmitting ? "결제 처리 중..." : `${formatPrice(totalAmount)} 결제하기`}
-        </button>
+          {isSubmitting ? "결제 처리 중..." : `${formatPrice(totalAmount)} 모의 결제하기`}
+        </Button>
       </div>
     </form>
   );

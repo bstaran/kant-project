@@ -1,0 +1,246 @@
+/* 버튼과 같은 모양의 링크도 .action을 사용합니다. */
+.action {
+  --button-bg: var(--action);
+  --button-hover: var(--action-hover);
+  --button-text: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 11px var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--round-md);
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 730;
+  letter-spacing: -0.02em;
+  color: var(--button-text);
+  background: var(--button-bg);
+  text-align: center;
+}
+.action-secondary {
+  --button-bg: var(--ink);
+  --button-hover: #4d3b31;
+}
+.action-outline {
+  --button-bg: var(--surface);
+  --button-hover: var(--soft);
+  --button-text: var(--ink);
+  border-color: var(--border);
+}
+.action-danger {
+  --button-bg: var(--danger);
+  --button-hover: #921b13;
+}
+.action-sm {
+  min-height: 40px;
+  font-size: 14px;
+  border-radius: var(--round-sm);
+  padding: 8px var(--space-4);
+}
+.action-lg {
+  min-height: 56px;
+  font-size: 17px;
+  padding: 13px var(--space-6);
+}
+.action:is(:enabled, a):hover {
+  background: var(--button-hover);
+  box-shadow: var(--shadow-card);
+}
+.action:disabled {
+  --button-bg: #e5e0db;
+  --button-text: var(--neutral);
+  border-color: transparent;
+}
+.action[aria-busy="true"] {
+  cursor: progress;
+}
+.action .lucide-arrow-right {
+  transition: transform var(--motion-fast);
+}
+.action:hover .lucide-arrow-right {
+  transform: translateX(3px);
+}
+.field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+  font: var(--type-label);
+}
+.control,
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea).rounded {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--round-sm);
+  background: var(--surface);
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+.field .control {
+  min-height: 48px;
+  width: 100%;
+  padding-inline: 14px;
+  font-size: 16px;
+  font-weight: 450;
+}
+.control::placeholder {
+  color: var(--subtle);
+}
+.control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.control:disabled {
+  color: var(--muted);
+  background: var(--soft);
+  cursor: not-allowed;
+}
+:is(.control, input.rounded, select.rounded, textarea.rounded):focus {
+  outline: 2px solid transparent;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.field-hint,
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+  color: var(--muted);
+}
+.field-error {
+  color: var(--danger);
+}
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--soft);
+  border-radius: var(--round-pill);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.quantity > span {
+  width: 32px;
+  text-align: center;
+}
+.quantity button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.quantity[data-compact="true"] button {
+  width: 36px;
+  height: 36px;
+}
+.quantity[data-compact="true"] > span {
+  width: 24px;
+}
+.quantity button:disabled {
+  opacity: 0.36;
+}
+.quantity button:enabled:hover {
+  background: var(--warm);
+  color: var(--focus);
+}
+.status-badge {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  line-height: 1.4;
+  font-size: 13px;
+  font-weight: 670;
+  border-radius: var(--round-pill);
+  padding: 5px 10px;
+}
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.badge-info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.badge-neutral {
+  background: var(--neutral-bg);
+  color: var(--neutral);
+}
+
+@media (max-width: 380px) {
+  .quantity button {
+    width: 38px;
+    height: 40px;
+  }
+}
+.form-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--round-sm);
+  font: var(--type-label);
+}
+
+.toast-message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  pointer-events: auto;
+  max-width: 32rem;
+  background: var(--ink-soft);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--round-md);
+  color: var(--surface);
+  font: var(--type-label);
+  font-weight: 540;
+  box-shadow: var(--shadow-float);
+  animation: pop var(--motion-base);
+}
+.toast-message[data-variant="error"] {
+  background: var(--danger);
+}
+.toast-message > svg,
+.toast-message button {
+  flex: none;
+}
+.toast-message > svg {
+  color: var(--sun);
+}
+.toast-message[data-variant="error"] > svg {
+  color: var(--surface);
+}
+.toast-message button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--round-sm);
+}
+.toast-message button:hover {
+  background: #ffffff20;
+}
+.toast-message :focus-visible {
+  outline-color: var(--surface);
+}
+@media (max-width: 380px) {
+  .toast-message {
+    gap: var(--space-2);
+    font-size: 13px;
+  }
+}

@@ -9,55 +9,49 @@
 import { useState } from "react";
 
 import AddToPackageButton from "@/components/package/add-to-package-button";
+import { formatPrice } from "@/lib/format";
+import QuantityStepper from "@/components/ui/quantity-stepper";
 import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
 
 interface ProductPurchasePanelProps {
   productId: string;
+  price: number;
   stock: number;
   isSoldOut: boolean;
 }
 
 export default function ProductPurchasePanel({
   productId,
+  price,
   stock,
   isSoldOut,
 }: ProductPurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const maxQuantity = Math.max(1, Math.min(stock, MAX_ITEM_QUANTITY));
 
-  function handleQuantityChange(nextQuantity: number) {
-    setQuantity(Math.min(Math.max(nextQuantity, 1), maxQuantity));
-  }
-
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex items-center gap-3 text-sm">
-        <span className="w-16 text-gray-500">수량</span>
-        <button
-          type="button"
-          aria-label="수량 빼기"
-          onClick={() => handleQuantityChange(quantity - 1)}
-          disabled={isSoldOut || quantity <= 1}
-          className="h-8 w-8 rounded border border-gray-300 disabled:opacity-40"
-        >
-          -
-        </button>
-        <span aria-live="polite" className="w-8 text-center">
-          {quantity}
-        </span>
-        <button
-          type="button"
-          aria-label="수량 더하기"
-          onClick={() => handleQuantityChange(quantity + 1)}
-          disabled={isSoldOut || quantity >= maxQuantity}
-          className="h-8 w-8 rounded border border-gray-300 disabled:opacity-40"
-        >
-          +
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <QuantityStepper
+          quantity={quantity}
+          onChange={setQuantity}
+          max={maxQuantity}
+          disabled={isSoldOut}
+        />
+        <p aria-live="polite" className="flex items-center gap-2 text-sm text-gray-600">
+          합계{" "}
+          <strong className="text-xl text-gray-900">{formatPrice(price * quantity)}</strong>
+        </p>
       </div>
 
-      <AddToPackageButton productId={productId} quantity={quantity} isDisabled={isSoldOut} />
-      <p className="text-xs text-gray-500">로그인하지 않았다면 로그인 화면으로 이동해요.</p>
+      <AddToPackageButton
+        productId={productId}
+        quantity={quantity}
+        isDisabled={isSoldOut}
+      />
+      <p className="text-center text-xs text-gray-600">
+        로그인하지 않았다면 로그인 화면으로 이동해요.
+      </p>
     </div>
   );
 }

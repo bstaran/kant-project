@@ -12,9 +12,9 @@ import type { CategorySales } from "@/types/admin";
 
 // 판매가 없는 카테고리가 빠져도 나머지 색이 바뀌지 않도록 카테고리마다 고정합니다.
 const CATEGORY_COLORS: Record<CategorySales["category"], string> = {
-  수납함: "#257de0",
-  "주방 정리용품": "#f47230",
-  조명: "#00b894",
+  수납함: "#ff7948",
+  "주방 정리용품": "#9672db",
+  조명: "#35ab8e",
   기타: "#9ca3af",
 };
 
@@ -27,10 +27,7 @@ interface CategoryShareChartProps {
   variant: "donut" | "pie";
 }
 
-export default function CategoryShareChart({
-  shares,
-  variant,
-}: CategoryShareChartProps) {
+export default function CategoryShareChart({ shares, variant }: CategoryShareChartProps) {
   const slices = shares.map((item) => ({
     ...item,
     fill: CATEGORY_COLORS[item.category],
@@ -43,6 +40,7 @@ export default function CategoryShareChart({
         <ResponsiveContainer width="100%" height="100%">
           <PieChart accessibilityLayer={false}>
             <Pie
+              rootTabIndex={-1}
               data={slices}
               dataKey="amount"
               nameKey="category"
@@ -68,9 +66,7 @@ export default function CategoryShareChart({
             />
             <span className="flex-1">{category}</span>
             <span className="font-bold">{percentage.toFixed(1)}%</span>
-            <span className="min-w-24 text-right text-gray-600">
-              {formatPrice(amount)}
-            </span>
+            <span className="min-w-24 text-right text-gray-600">{formatPrice(amount)}</span>
           </li>
         ))}
       </ul>

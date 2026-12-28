@@ -1,65 +1,54 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
+import { useActionState } from "react";
 
 import { loginAction, type AuthFormState } from "@/app/actions/auth-actions";
+import Button from "@/components/ui/button";
+import TextField from "@/components/ui/text-field";
 
-const INITIAL_STATE: AuthFormState = {
-  error: null,
-};
+const INITIAL_STATE: AuthFormState = { error: null };
 
-type LoginFormProps = {
-  next?: string;
-};
+type LoginFormProps = { next?: string; admin?: boolean };
 
-export default function LoginForm({ next = "/" }: LoginFormProps) {
-  const [state, formAction, isPending] = useActionState(
-    loginAction,
-    INITIAL_STATE,
-  );
+export default function LoginForm({ next = "/", admin = false }: LoginFormProps) {
+  const [state, formAction, isPending] = useActionState(loginAction, INITIAL_STATE);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        이메일
-        <input
-          type="email"
-          name="email"
-          placeholder="example@email.com"
-          required
-          className="rounded border border-gray-300 px-3 py-2 text-sm"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        비밀번호
-        <input
-          type="password"
-          name="password"
-          placeholder="비밀번호를 입력하세요"
-          required
-          className="rounded border border-gray-300 px-3 py-2 text-sm"
-        />
-      </label>
-
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-2 rounded bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:bg-gray-500"
-      >
+      <TextField
+        label="이메일"
+        type="email"
+        name="email"
+        autoComplete="username"
+        placeholder="example@email.com"
+        required
+      />
+      <TextField
+        label="비밀번호"
+        type="password"
+        name="password"
+        autoComplete="current-password"
+        placeholder="비밀번호를 입력하세요"
+        required
+      />
+      {state.error && (
+        <p role="alert" className="form-error">
+          {state.error}
+        </p>
+      )}
+      <Button type="submit" busy={isPending} className="mt-2">
         {isPending ? "로그인 중..." : "로그인"}
-      </button>
-
-      <p className="text-center text-sm text-gray-600">
-        아직 계정이 없으신가요?{" "}
-        <Link href="/signup" className="font-semibold text-gray-900 underline">
-          회원가입
-        </Link>
-      </p>
+      </Button>
+      {!admin && (
+        <p className="text-center text-sm text-gray-600">
+          아직 계정이 없으신가요?{" "}
+          <Link href="/signup" className="font-semibold underline">
+            회원가입
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import OrderStatusBadge from "@/components/admin/order-status-badge";
+import { OrderStatusBadge } from "@/components/ui/badge";
 import EmptyState from "@/components/common/empty-state";
 import { listAdminOrders } from "@/lib/admin/admin-order-service";
 import { pool } from "@/lib/db";
@@ -38,15 +38,25 @@ async function RecentOrdersContent() {
     <div className="overflow-x-auto">
       <table
         aria-labelledby="recent-orders-heading"
-        className="w-full text-sm whitespace-nowrap"
+        className="order-grid w-full text-sm whitespace-nowrap"
       >
         <thead className="bg-gray-100 text-left">
           <tr>
-            <th scope="col" className="p-3">주문번호</th>
-            <th scope="col" className="p-3">주문자</th>
-            <th scope="col" className="p-3">주문일</th>
-            <th scope="col" className="p-3">결제 금액</th>
-            <th scope="col" className="p-3">상태</th>
+            <th scope="col" className="p-3">
+              주문번호
+            </th>
+            <th scope="col" className="p-3">
+              주문자
+            </th>
+            <th scope="col" className="p-3">
+              주문일
+            </th>
+            <th scope="col" className="p-3">
+              결제 금액
+            </th>
+            <th scope="col" className="p-3">
+              상태
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -93,7 +103,7 @@ export default function RecentOrdersSection() {
           전체 주문 보기
         </Link>
       </div>
-      <div className="rounded-lg border border-gray-200 bg-white p-5 text-gray-900">
+      <div className="text-gray-900">
         <Suspense
           fallback={
             <p role="status" className="py-20 text-center text-sm text-gray-500">

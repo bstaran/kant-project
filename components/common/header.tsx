@@ -1,5 +1,9 @@
 import Link from "next/link";
 
+import { Search, ShoppingBag, UserRound } from "lucide-react";
+
+import Brand from "@/components/common/brand";
+import ShopNav from "@/components/common/shop-nav";
 import { logoutAction } from "@/app/actions/auth-actions";
 import PackageCountBadge from "@/components/package/package-count-badge";
 import LoginLink from "@/components/common/login-link";
@@ -22,84 +26,48 @@ export default async function Header() {
   const itemCount = user ? await getPackageItemCount(String(user.id)) : 0;
 
   return (
-    <header className="border-b border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="text-lg font-bold text-gray-900">
-          자취 패키지
-        </Link>
-
-        {/* 상품 검색: /search?q=검색어 로 이동 */}
-        <form
-          action="/search"
-          role="search"
-          className="mx-4 hidden flex-1 gap-2 sm:flex"
-        >
+    <header className="shop-header">
+      <div className="wrap header-row">
+        <Brand />
+        <ShopNav />
+        <form action="/search" role="search" className="search-bar">
           <input
             name="q"
-            placeholder="상품 검색"
+            placeholder="어떤 꿀템을 찾으세요?"
             aria-label="상품 검색"
             maxLength={50}
-            className="w-full max-w-xs rounded border border-gray-300 px-3 py-1 text-sm text-gray-900 placeholder:text-gray-500"
+            required
           />
-          <button
-            type="submit"
-            className="rounded border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            검색
+          <button aria-label="검색">
+            <Search size={21} />
           </button>
         </form>
-
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/products" className="text-gray-700 hover:text-gray-900">
-            상품 목록
+        <div className="user-menu">
+          <Link
+            href="/package"
+            aria-label={itemCount ? `장바구니, 담긴 상품 수 ${itemCount}` : "장바구니"}
+            className="bag"
+          >
+            <ShoppingBag size={25} />
+            <PackageCountBadge key={itemCount} itemCount={itemCount} />
           </Link>
-
           {user ? (
             <>
-              {/* 자취 패키지(장바구니) 링크 + 담긴 상품 개수 배지 */}
-              <Link
-                href="/package"
-                className="inline-flex items-center text-gray-700 hover:text-gray-900"
-              >
-                장바구니
-                <PackageCountBadge itemCount={itemCount} />
+              <Link href="/mypage" aria-label={`${user.name}님의 마이페이지`}>
+                <UserRound size={24} />
               </Link>
-              <span className="font-medium text-gray-900">{user.name}님</span>
-              <Link
-                href="/mypage"
-                className="text-gray-700 hover:text-gray-900"
-              >
-                마이페이지
-              </Link>
-              {user?.role === "ADMIN" && (
-                <Link
-                  href="/admin"
-                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-700"
-                >
-                  관리자 페이지
-                </Link>
-              )}
+              {user.role === "ADMIN" && <Link href="/admin">관리자</Link>}
               <form action={logoutAction}>
-                <button
-                  type="submit"
-                  className="rounded border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-50"
-                >
-                  로그아웃
-                </button>
+                <button type="submit">로그아웃</button>
               </form>
             </>
           ) : (
             <>
               <LoginLink />
-              <Link
-                href="/signup"
-                className="rounded bg-gray-900 px-3 py-1 text-white hover:bg-gray-800"
-              >
-                회원가입
-              </Link>
+              <Link href="/signup">회원가입</Link>
             </>
           )}
-        </nav>
+        </div>
       </div>
     </header>
   );

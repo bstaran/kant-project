@@ -53,7 +53,7 @@ export default function ProfileEditForm({
       </label>
 
       <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        연락처 ('-' 없이 숫자만 입력)
+        연락처 (&apos;-&apos; 없이 숫자만 입력)
         <input
           type="tel"
           name="phone"

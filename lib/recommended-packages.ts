@@ -10,7 +10,7 @@ import type {
   RecommendedPackageItem,
 } from "@/types/recommended-package";
 
-const recommendedPackages: RecommendedPackage[] = [
+export const recommendedPackages: RecommendedPackage[] = [
   {
     id: 1,
     name: "가성비 입문 패키지",

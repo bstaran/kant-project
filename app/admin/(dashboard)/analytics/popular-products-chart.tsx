@@ -11,9 +11,7 @@ export default function PopularProductsChart({
 }: {
   popularProducts: PopularProduct[];
 }) {
-  const maxQuantity = Math.max(
-    ...popularProducts.map(({ soldQuantity }) => soldQuantity),
-  );
+  const maxQuantity = Math.max(...popularProducts.map(({ soldQuantity }) => soldQuantity));
 
   return (
     <ol className="grid gap-4">
@@ -24,14 +22,12 @@ export default function PopularProductsChart({
             <span className="min-w-0 flex-1 break-words">
               {name} <span className="text-gray-500">{brand}</span>
             </span>
-            <span className="shrink-0 font-bold">
-              {soldQuantity.toLocaleString("ko-KR")}개
-            </span>
+            <span className="shrink-0 font-bold">{soldQuantity.toLocaleString("ko-KR")}개</span>
           </div>
           {/* 같은 값이 위에 글자로 있으므로 막대는 스크린 리더에서 숨깁니다. */}
           <div aria-hidden="true" className="mt-2 ml-7">
             <div
-              className="h-4 rounded-r bg-[#257de0]"
+              className="h-3 rounded-full bg-[#ff7948]"
               style={{ width: `${(soldQuantity / maxQuantity) * 100}%` }}
             />
           </div>

@@ -1,7 +1,16 @@
 "use client";
 
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import type { ReactNode } from "react";
 
@@ -39,18 +48,24 @@ interface ToastProps {
 
 function Toast({ toast, onClose }: ToastProps) {
   const { message, variant = "success", link } = toast;
+  const pathname = usePathname();
+  const [origin] = useState(pathname);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const isPaused = isHovered || isFocused;
 
   useEffect(() => {
+    if (origin !== pathname) {
+      onClose();
+      return;
+    }
     if (isPaused) {
       return;
     }
 
     const timerId = window.setTimeout(onClose, TOAST_DURATION_MS[variant]);
     return () => window.clearTimeout(timerId);
-  }, [isPaused, onClose, variant]);
+  }, [isPaused, onClose, origin, pathname, variant]);
 
   return (
     <div
@@ -58,18 +73,22 @@ function Toast({ toast, onClose }: ToastProps) {
       onMouseLeave={() => setIsHovered(false)}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
-      className={`pointer-events-auto flex max-w-md items-center gap-4 rounded px-4 py-3 text-sm text-white shadow-lg ${
-        variant === "error" ? "bg-red-700" : "bg-gray-800"
-      }`}
+      className="toast-message"
+      data-variant={variant}
     >
+      {variant === "error" ? (
+        <CircleAlert size={20} aria-hidden="true" />
+      ) : (
+        <CircleCheck size={20} aria-hidden="true" />
+      )}
       <p>{message}</p>
       {link && (
         <Link href={link.href} onClick={onClose} className="shrink-0 underline">
           {link.label}
         </Link>
       )}
-      <button type="button" aria-label="알림 닫기" onClick={onClose} className="shrink-0 px-1">
-        <span aria-hidden="true">✕</span>
+      <button type="button" aria-label="알림 닫기" onClick={onClose}>
+        <X size={18} aria-hidden="true" />
       </button>
     </div>
   );
@@ -89,7 +108,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center"
+        className="pointer-events-none fixed inset-x-4 bottom-[max(24px,env(safe-area-inset-bottom))] z-50 flex justify-center"
       >
         {toast && <Toast key={toast.id} toast={toast} onClose={handleClose} />}
       </div>

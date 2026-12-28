@@ -38,33 +38,27 @@ async function MemberInfoSection() {
 
 export default function Mypage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="account mx-auto max-w-3xl px-6 py-12">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">마이페이지</h1>
 
       <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
+        <span className="puppy basket" aria-hidden="true" />
         <h2 className="mb-4 text-lg font-semibold text-gray-900">내 정보</h2>
         <Suspense
-          fallback={
-            <p className="text-sm text-gray-500">회원 정보를 불러오는 중...</p>
-          }
+          fallback={<p className="text-sm text-gray-500">회원 정보를 불러오는 중...</p>}
         >
           <MemberInfoSection />
         </Suspense>
       </section>
 
       <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
-        <h2 className="mb-3 text-lg font-semibold text-gray-900">
-          비밀번호 변경
-        </h2>
+        <h2 className="mb-3 text-lg font-semibold text-gray-900">비밀번호 변경</h2>
         <PasswordChangeForm />
       </section>
 
       <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
         <h2 className="mb-3 text-lg font-semibold text-gray-900">쇼핑 활동</h2>
-        <Link
-          href="/mypage/orders"
-          className="inline-block rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-800"
-        >
+        <Link href="/mypage/orders" className="action">
           주문 내역 보기
         </Link>
       </section>
