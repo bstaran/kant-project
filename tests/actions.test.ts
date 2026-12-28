@@ -24,6 +24,10 @@ vi.mock("@/lib/package/package-service", () => ({
 vi.mock("@/lib/wishlist/wishlist-service", () => ({
   setWishlistItem: vi.fn(),
 }));
+vi.mock("@/lib/reviews/review-service", () => ({
+  deleteReview: vi.fn(),
+  saveReview: vi.fn(),
+}));
 vi.mock("@/lib/admin/admin-order-service", () => ({
   changeOrderStatus: vi.fn(),
 }));
@@ -34,6 +38,8 @@ const packageService = await import("@/lib/package/package-service");
 const adminService = await import("@/lib/admin/admin-order-service");
 const wishlistService = await import("@/lib/wishlist/wishlist-service");
 const wishlistActions = await import("@/app/actions/wishlist-actions");
+const reviewService = await import("@/lib/reviews/review-service");
+const reviewActions = await import("@/app/actions/review-actions");
 const packageActions = await import("@/app/actions/package-actions");
 const adminActions = await import("@/app/actions/admin-order-actions");
 
@@ -108,6 +114,34 @@ describe("Server Action", () => {
       });
     }
     expect(wishlistService.setWishlistItem).not.toHaveBeenCalled();
+  });
+
+  it("리뷰를 저장하면 평점이 보이는 화면을 갱신한다", async () => {
+    const result = await reviewActions.saveReviewAction({
+      productId: "daiso:1",
+      rating: 5,
+      content: " 튼튼해요 ",
+    });
+
+    expect(result).toEqual({ ok: true, data: null });
+    expect(reviewService.saveReview).toHaveBeenCalledWith({}, "1", {
+      productId: "daiso:1",
+      rating: 5,
+      content: "튼튼해요",
+    });
+    expect(cache.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("로그인하지 않으면 리뷰를 저장하거나 삭제할 수 없다", async () => {
+    vi.mocked(auth.requireMemberId).mockRejectedValue(
+      new ServiceError({ status: 401, code: "UNAUTHORIZED", message: "로그인이 필요해요." }),
+    );
+
+    const review = { productId: "daiso:1", rating: 5, content: "좋아요" };
+    expect(await reviewActions.saveReviewAction(review)).toMatchObject({ status: 401 });
+    expect(await reviewActions.deleteReviewAction("daiso:1")).toMatchObject({ status: 401 });
+    expect(reviewService.saveReview).not.toHaveBeenCalled();
+    expect(reviewService.deleteReview).not.toHaveBeenCalled();
   });
 
   it("관리자가 아니면 주문 상태를 바꿀 수 없다", async () => {

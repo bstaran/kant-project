@@ -10,6 +10,8 @@ interface PaginationProps {
   page: number;
   limit: number;
   totalCount: number;
+  // 이동한 뒤 보여 줄 영역의 id (목록이 화면 아래쪽에 있을 때)
+  hash?: string;
 }
 
 // 화면에 한 번에 보여 줄 페이지 번호 개수
@@ -25,6 +27,7 @@ export default function Pagination({
   page,
   limit,
   totalCount,
+  hash,
 }: PaginationProps) {
   const pageCount = Math.max(1, Math.ceil(totalCount / limit));
 
@@ -43,7 +46,8 @@ export default function Pagination({
   );
 
   function createHref(targetPage: number): string {
-    return `${basePath}${buildProductQuery(searchParams, { page: targetPage })}`;
+    const query = buildProductQuery(searchParams, { page: targetPage });
+    return `${basePath}${query}${hash ? `#${hash}` : ""}`;
   }
 
   return (

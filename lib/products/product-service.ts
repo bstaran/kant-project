@@ -7,6 +7,7 @@
  * 화면에서 쓰는 모양은 팀 공통 타입 Product(types/product.ts)입니다.
  * DB 컬럼(width_cm, sale_status...)과 이름이 다른 부분은 toProduct 에서 바꿉니다.
  */
+import { DISPLAY_RATING_SQL, REVIEW_SUMMARY_JOIN } from "@/lib/products/product-rating";
 import { ServiceError } from "@/lib/service-error";
 import {
   getCategorySearchValues,
@@ -37,6 +38,8 @@ interface ProductRow {
   depth_cm: string | null;
   height_cm: string | null;
   rating: string | null;
+  review_rating: string | null;
+  review_count: string | null;
   tags: string[] | null;
   image_url: string | null;
   source_url: string | null;
@@ -52,14 +55,15 @@ export type ProductQuery = Required<Pick<ProductFilterParams, "sort" | "page" | 
 const PRODUCT_COLUMNS = `
   p.id, p.name, p.brand, p.product_code, p.category, p.price,
   p.width_cm, p.depth_cm, p.height_cm, p.rating, p.tags,
-  p.image_url, p.source_url, p.description, p.stock, p.sale_status, p.created_at`;
+  p.image_url, p.source_url, p.description, p.stock, p.sale_status, p.created_at,
+  rv.review_rating, rv.review_count`;
 
 // 정렬 기준. 같은 값이면 id 로 한 번 더 정렬해 페이지를 넘겨도 순서가 흔들리지 않게 합니다.
 const ORDER_BY: Record<ProductSort, string> = {
   latest: "p.created_at DESC, p.id",
   "price-asc": "p.price ASC, p.id",
   "price-desc": "p.price DESC, p.id",
-  "rating-desc": "p.rating DESC NULLS LAST, p.id",
+  "rating-desc": `${DISPLAY_RATING_SQL} DESC NULLS LAST, p.id`,
   // 인기순: 취소되지 않은 주문에서 팔린 수량이 많은 순
   popular: "sold_quantity DESC, p.created_at DESC, p.id",
 };
@@ -84,6 +88,8 @@ function toProduct(row: ProductRow): Product {
     name: row.name,
     price: row.price,
     rating: toNumberOrNull(row.rating),
+    reviewRating: toNumberOrNull(row.review_rating),
+    reviewCount: Number(row.review_count ?? 0),
     width: toNumberOrNull(row.width_cm),
     depth: toNumberOrNull(row.depth_cm),
     height: toNumberOrNull(row.height_cm),
@@ -179,6 +185,7 @@ export async function listProducts(
           WHERE o.status <> 'CANCELLED'
           GROUP BY oi.product_id
        ) sales ON sales.product_id = p.id
+       ${REVIEW_SUMMARY_JOIN}
        ${where}
       ORDER BY ${ORDER_BY[filter.sort]}
       LIMIT ${limitParam} OFFSET ${offsetParam}`,
@@ -214,6 +221,7 @@ export async function listProductsByIds(
   const result = await db.query<ProductRow>(
     `SELECT ${PRODUCT_COLUMNS}
        FROM product p
+       ${REVIEW_SUMMARY_JOIN}
       WHERE p.id = ANY($1::text[])
       ORDER BY array_position($1::text[], p.id)`,
     [ids],
@@ -226,7 +234,10 @@ export async function listProductsByIds(
  */
 export async function getProduct(db: Queryable, productId: ProductId): Promise<Product> {
   const result = await db.query<ProductRow>(
-    `SELECT ${PRODUCT_COLUMNS} FROM product p WHERE p.id = $1`,
+    `SELECT ${PRODUCT_COLUMNS}
+       FROM product p
+       ${REVIEW_SUMMARY_JOIN}
+      WHERE p.id = $1`,
     [productId],
   );
   const row = result.rows[0];

@@ -4,6 +4,7 @@ import { Ruler, Star } from "lucide-react";
 import AddToPackageButton from "@/components/package/add-to-package-button";
 import WishlistButton from "@/components/wishlist/wishlist-button";
 import { formatPrice } from "@/lib/format";
+import { getDisplayRating } from "@/lib/products/product-rating";
 import type { Product } from "@/types/product";
 
 import ProductPhoto from "./product-photo";
@@ -25,7 +26,12 @@ export default function ProductCard({ product }: { product: Product }) {
           <b>{product.brand}</b>
           <span className="flex items-center gap-1 font-semibold text-gray-700">
             <Star size={16} fill="#ffb626" stroke="none" />
-            {product.rating?.toFixed(1) ?? "평점 없음"}
+            {getDisplayRating(product)?.toFixed(1) ?? "평점 없음"}
+            {product.reviewCount > 0 && (
+              <span className="font-normal text-gray-600">
+                <span className="sr-only">리뷰 </span>({product.reviewCount})
+              </span>
+            )}
           </span>
         </div>
         <h3>

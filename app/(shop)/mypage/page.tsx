@@ -65,6 +65,9 @@ export default function Mypage() {
           <Link href="/mypage/wishlist" className="action action-outline">
             찜한 상품 보기
           </Link>
+          <Link href="/mypage/reviews" className="action action-outline">
+            내 리뷰 보기
+          </Link>
         </div>
       </section>
 

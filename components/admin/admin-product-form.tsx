@@ -147,7 +147,7 @@ export default function AdminProductForm({ product }: Props) {
             />
           </Field>
 
-          <Field label="평점 (0~5)">
+          <Field label="기본 평점 (0~5, 리뷰가 없을 때 표시)">
             <input
               name="rating"
               type="number"
