@@ -85,6 +85,15 @@ async function OrderDetailSection({ params }: OrderDetailPageProps) {
                 <p className="text-xs text-gray-500">
                   {item.price.toLocaleString()}원 × {item.quantity}개
                 </p>
+                {order.status === "DELIVERED" && (
+                  <Link
+                    href={`/mypage/reviews?productId=${encodeURIComponent(item.productId)}`}
+                    className="mt-1 inline-block text-sm underline"
+                    aria-label={`${item.productName} 리뷰 작성 또는 수정`}
+                  >
+                    리뷰 작성/수정
+                  </Link>
+                )}
               </div>
               <p className="font-semibold text-gray-900">
                 {(item.price * item.quantity).toLocaleString()}원

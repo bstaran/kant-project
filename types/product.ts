@@ -18,7 +18,10 @@ export type Product = {
   category: ProductCategory;
   name: string;
   price: number;
+  // 상품에 등록된 평점. 리뷰 평균은 reviewRating 에 따로 담는다.
   rating: number | null;
+  reviewRating: number | null;
+  reviewCount: number;
   width: number | null;
   depth: number | null;
   height: number | null;
@@ -60,6 +63,9 @@ export type ProductFilterParams = PaginationParams & {
   sort?: ProductSort;
 };
 
-export type CreateProductRequest = Omit<Product, "createdAt">;
+export type CreateProductRequest = Omit<
+  Product,
+  "createdAt" | "reviewRating" | "reviewCount"
+>;
 
 export type UpdateProductRequest = Partial<Omit<CreateProductRequest, "id">>;

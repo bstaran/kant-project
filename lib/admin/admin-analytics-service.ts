@@ -13,6 +13,7 @@ import {
   PRODUCT_CATEGORIES,
   toProductCategory,
 } from "@/lib/products/product-category";
+import { DISPLAY_RATING_SQL, REVIEW_SUMMARY_JOIN } from "@/lib/products/product-rating";
 import type { AnalyticsDays } from "@/lib/validation/analytics-input";
 import type {
   BrandComparison,
@@ -148,6 +149,7 @@ export async function getCategorySales(
 
 /**
  * 등록된 상품의 브랜드별 평균 가격(원)과 평균 평점(점)
+ * 평점은 쇼핑몰 화면과 같은 기준(리뷰 평균, 없으면 등록된 평점)을 씁니다.
  * 평점이 없는 상품은 평점 평균에서만 빠지고, 집계할 값이 없으면 null 입니다.
  */
 export async function getBrandComparisons(
@@ -155,12 +157,13 @@ export async function getBrandComparisons(
 ): Promise<BrandComparison[]> {
   // NOTE: AVG 는 NULL 을 건너뛰므로 누락된 평점이 0점으로 계산되지 않습니다.
   const result = await db.query<BrandComparisonRow>(
-    `SELECT brand,
-            ROUND(AVG(price)) AS average_price,
-            ROUND(AVG(rating), 2) AS average_rating
-       FROM product
-      WHERE brand = ANY($1::text[])
-      GROUP BY brand`,
+    `SELECT p.brand,
+            ROUND(AVG(p.price)) AS average_price,
+            ROUND(AVG(${DISPLAY_RATING_SQL}), 2) AS average_rating
+       FROM product p
+       ${REVIEW_SUMMARY_JOIN}
+      WHERE p.brand = ANY($1::text[])
+      GROUP BY p.brand`,
     [PRODUCT_BRANDS],
   );
 

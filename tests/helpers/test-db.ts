@@ -71,6 +71,37 @@ export async function insertProduct(
   );
 }
 
+export async function insertOrder(
+  pool: Pool,
+  {
+    memberId,
+    productIds,
+    status = "DELIVERED",
+    orderedAt = "2026-12-01",
+  }: {
+    memberId: string;
+    productIds: string[];
+    status?: "PAID" | "SHIPPING" | "DELIVERED" | "CANCELLED";
+    orderedAt?: string;
+  },
+): Promise<void> {
+  const result = await pool.query<{ id: string }>(
+    `INSERT INTO orders (
+       member_id, total_amount, status, receiver_name, receiver_phone,
+       shipping_address, ordered_at
+     ) VALUES ($1, 1000, $2, '받는 분', '01012345678', '서울시', $3) RETURNING id`,
+    [memberId, status, orderedAt],
+  );
+
+  for (const productId of productIds) {
+    await pool.query(
+      `INSERT INTO order_item (order_id, product_id, price, quantity)
+       VALUES ($1, $2, 1000, 1)`,
+      [result.rows[0].id, productId],
+    );
+  }
+}
+
 export async function getStock(pool: Pool, productId: string): Promise<number> {
   const result = await pool.query<{ stock: number }>(
     "SELECT stock FROM product WHERE id = $1",

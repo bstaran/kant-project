@@ -203,8 +203,8 @@ export default function AdminAnalyticsPage({
         <section className={SECTION_CLASS}>
           <h2 className="text-lg font-semibold">브랜드별 평균 가격과 평점</h2>
           <p className="mt-1 mb-4 text-sm text-gray-500">
-            현재 등록된 전체 상품 기준이며 평점이 없는 상품은 평점 평균에서
-            제외합니다.
+            현재 등록된 전체 상품 기준입니다. 평점은 리뷰 평균을 쓰고, 리뷰가 없으면
+            등록된 평점을 씁니다. 둘 다 없는 상품은 평점 평균에서 제외합니다.
           </p>
           <Suspense fallback={<ChartLoading label="브랜드 비교를" />}>
             <BrandComparisonContent />

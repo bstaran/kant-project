@@ -1,5 +1,5 @@
 -- 테스트 전용 스키마 (ERD: AX3기_1차_ERD_C팀 기준). 실제 DB 마이그레이션이 아닙니다.
-DROP TABLE IF EXISTS wishlist, order_item, orders, package, product, member CASCADE;
+DROP TABLE IF EXISTS review, wishlist, order_item, orders, package, product, member CASCADE;
 
 CREATE TABLE member (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -67,4 +67,15 @@ CREATE TABLE order_item (
   price INT NOT NULL,
   quantity INT NOT NULL,
   PRIMARY KEY (order_id, product_id)
+);
+
+CREATE TABLE review (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  member_id BIGINT NOT NULL REFERENCES member (id),
+  product_id TEXT NOT NULL REFERENCES product (id),
+  rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  content VARCHAR(500) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (member_id, product_id)
 );
