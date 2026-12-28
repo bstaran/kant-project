@@ -11,10 +11,12 @@ import { useState } from "react";
 import AddToPackageButton from "@/components/package/add-to-package-button";
 import { formatPrice } from "@/lib/format";
 import QuantityStepper from "@/components/ui/quantity-stepper";
+import WishlistButton from "@/components/wishlist/wishlist-button";
 import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
 
 interface ProductPurchasePanelProps {
   productId: string;
+  productName: string;
   price: number;
   stock: number;
   isSoldOut: boolean;
@@ -22,6 +24,7 @@ interface ProductPurchasePanelProps {
 
 export default function ProductPurchasePanel({
   productId,
+  productName,
   price,
   stock,
   isSoldOut,
@@ -44,11 +47,20 @@ export default function ProductPurchasePanel({
         </p>
       </div>
 
-      <AddToPackageButton
-        productId={productId}
-        quantity={quantity}
-        isDisabled={isSoldOut}
-      />
+      <div className="flex items-center gap-3">
+        <WishlistButton
+          productId={productId}
+          productName={productName}
+          variant="detail"
+        />
+        <div className="flex-1">
+          <AddToPackageButton
+            productId={productId}
+            quantity={quantity}
+            isDisabled={isSoldOut}
+          />
+        </div>
+      </div>
       <p className="text-center text-xs text-gray-600">
         로그인하지 않았다면 로그인 화면으로 이동해요.
       </p>

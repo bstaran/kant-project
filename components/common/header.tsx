@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Search, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, Search, ShoppingBag, UserRound } from "lucide-react";
 
 import Brand from "@/components/common/brand";
 import ShopNav from "@/components/common/shop-nav";
@@ -43,6 +43,9 @@ export default async function Header() {
           </button>
         </form>
         <div className="user-menu">
+          <Link href="/mypage/wishlist" aria-label="찜한 상품">
+            <Heart size={24} />
+          </Link>
           <Link
             href="/package"
             aria-label={itemCount ? `장바구니, 담긴 상품 수 ${itemCount}` : "장바구니"}

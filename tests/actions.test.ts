@@ -21,6 +21,9 @@ vi.mock("@/lib/package/package-service", () => ({
   updatePackageItemQuantity: vi.fn(),
   updateTargetBudget: vi.fn(),
 }));
+vi.mock("@/lib/wishlist/wishlist-service", () => ({
+  setWishlistItem: vi.fn(),
+}));
 vi.mock("@/lib/admin/admin-order-service", () => ({
   changeOrderStatus: vi.fn(),
 }));
@@ -29,6 +32,8 @@ const cache = await import("next/cache");
 const auth = await import("@/lib/require-auth");
 const packageService = await import("@/lib/package/package-service");
 const adminService = await import("@/lib/admin/admin-order-service");
+const wishlistService = await import("@/lib/wishlist/wishlist-service");
+const wishlistActions = await import("@/app/actions/wishlist-actions");
 const packageActions = await import("@/app/actions/package-actions");
 const adminActions = await import("@/app/actions/admin-order-actions");
 
@@ -71,6 +76,38 @@ describe("Server Action", () => {
       status: 500,
       message: "잠시 후 다시 시도해 주세요.",
     });
+  });
+
+  it("찜 상태를 저장하면 쇼핑몰 레이아웃을 갱신한다", async () => {
+    const result = await wishlistActions.setWishlistAction("daiso:1", true);
+
+    expect(result).toEqual({ ok: true, data: null });
+    expect(wishlistService.setWishlistItem).toHaveBeenCalledWith({}, "1", {
+      productId: "daiso:1",
+      isWished: true,
+    });
+    expect(cache.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("로그인하지 않으면 찜할 수 없다", async () => {
+    vi.mocked(auth.requireMemberId).mockRejectedValue(
+      new ServiceError({ status: 401, code: "UNAUTHORIZED", message: "로그인이 필요해요." }),
+    );
+
+    const result = await wishlistActions.setWishlistAction("daiso:1", true);
+
+    expect(result).toMatchObject({ ok: false, status: 401 });
+    expect(wishlistService.setWishlistItem).not.toHaveBeenCalled();
+  });
+
+  it("잘못된 찜 요청은 서비스를 부르지 않는다", async () => {
+    for (const [productId, isWished] of [["", true], ["daiso:1", "true"]]) {
+      expect(await wishlistActions.setWishlistAction(productId, isWished)).toMatchObject({
+        ok: false,
+        status: 400,
+      });
+    }
+    expect(wishlistService.setWishlistItem).not.toHaveBeenCalled();
   });
 
   it("관리자가 아니면 주문 상태를 바꿀 수 없다", async () => {

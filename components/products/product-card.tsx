@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Ruler, Star } from "lucide-react";
 
 import AddToPackageButton from "@/components/package/add-to-package-button";
+import WishlistButton from "@/components/wishlist/wishlist-button";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/types/product";
 
@@ -18,6 +19,7 @@ export default function ProductCard({ product }: { product: Product }) {
       ) : (
         <AddToPackageButton productId={product.id} compactLabel={product.name} />
       )}
+      <WishlistButton productId={product.id} productName={product.name} />
       <div className="product-summary">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-sm">
           <b>{product.brand}</b>

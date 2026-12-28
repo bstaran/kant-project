@@ -58,9 +58,14 @@ export default function Mypage() {
 
       <section className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
         <h2 className="mb-3 text-lg font-semibold text-gray-900">쇼핑 활동</h2>
-        <Link href="/mypage/orders" className="action">
-          주문 내역 보기
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/mypage/orders" className="action">
+            주문 내역 보기
+          </Link>
+          <Link href="/mypage/wishlist" className="action action-outline">
+            찜한 상품 보기
+          </Link>
+        </div>
       </section>
 
       <section className="rounded-lg border border-red-200 bg-white p-6">
