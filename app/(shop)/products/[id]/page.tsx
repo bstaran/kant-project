@@ -122,6 +122,7 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
 
           <ProductPurchasePanel
             productId={product.id}
+            productName={product.name}
             price={product.price}
             stock={product.stock}
             isSoldOut={isSoldOut}
