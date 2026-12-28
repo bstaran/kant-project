@@ -179,6 +179,9 @@
   background: var(--surface);
   padding: 10px 12px;
 }
+.admin main input[type="submit"] {
+  border-color: var(--border);
+}
 .admin main label {
   font-weight: 620;
 }
