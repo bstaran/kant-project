@@ -6,6 +6,8 @@
  * 패키지 내용은 /package 페이지(서버)가 DB 에서 읽어 summary 로 넘겨 줍니다.
  * 예산 저장, 수량 변경, 삭제, 비우기는 Server Action 으로 처리하며
  * 처리 후 서버가 화면을 다시 그려 합계와 예산 게이지가 갱신됩니다.
+ *
+ * 품절이거나 남은 재고보다 많이 담긴 상품은 이유를 표시하고 주문 대상에서 뺍니다.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,7 +22,11 @@ import {
 import { useToast } from "@/components/common/toast-provider";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
-import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
+import {
+  getMaxQuantity,
+  getUnavailableReason,
+  isProductSoldOut,
+} from "@/lib/package/package-item-availability";
 
 import type { ActionResult } from "@/types/action";
 import type { ShoppingPackage } from "@/types/package";
@@ -48,6 +54,8 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
       const result = await change();
       if (!result.ok) {
         showToast({ message: result.message, variant: "error" });
+        // 화면을 연 뒤 품절되거나 재고가 줄었을 수 있어 최신 상태를 다시 읽습니다.
+        router.refresh();
       } else if (successMessage) {
         showToast({ message: successMessage });
       }
@@ -113,14 +121,15 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
    */
   function handleCheckAllToggle(isChecked: boolean) {
     setUncheckedIds(
-      isChecked ? new Set() : new Set(summary.items.map((item) => item.product.id)),
+      isChecked ? new Set() : new Set(orderableItems.map((item) => item.product.id)),
     );
   }
 
-  const selectedItems = summary.items.filter((item) => !uncheckedIds.has(item.product.id));
+  const orderableItems = summary.items.filter((item) => getUnavailableReason(item) === null);
+  const selectedItems = orderableItems.filter((item) => !uncheckedIds.has(item.product.id));
   const selectedAmount = selectedItems.reduce((sum, item) => sum + getLineTotal(item), 0);
   const isAllChecked =
-    summary.items.length > 0 && selectedItems.length === summary.items.length;
+    orderableItems.length > 0 && selectedItems.length === orderableItems.length;
 
   /**
    * 주문하기: 체크된 상품 id 들을 쉼표로 이어 주문서 주소에 실어 보냅니다.
@@ -174,6 +183,7 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
                   type="checkbox"
                   aria-label="전체 선택"
                   checked={isAllChecked}
+                  disabled={orderableItems.length === 0}
                   onChange={(event) => handleCheckAllToggle(event.target.checked)}
                 />
               </th>
@@ -185,69 +195,84 @@ export default function PackageBuilder({ summary }: { summary: ShoppingPackage }
             </tr>
           </thead>
           <tbody>
-            {summary.items.map((item) => (
-              <tr key={item.product.id} className="border-t border-gray-200">
-                <td className="p-3">
-                  <input
-                    type="checkbox"
-                    aria-label={`${item.product.name} 선택`}
-                    checked={!uncheckedIds.has(item.product.id)}
-                    onChange={() => handleCheckToggle(item.product.id)}
-                  />
-                </td>
-                <td className="p-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden bg-gray-100">
-                      {item.product.imageUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.product.imageUrl} alt="" className="h-full w-full object-contain" />
-                      )}
+            {summary.items.map((item) => {
+              const isSoldOut = isProductSoldOut(item.product);
+              const maxQuantity = getMaxQuantity(item.product.stock);
+              const unavailableReason = getUnavailableReason(item);
+
+              return (
+                <tr key={item.product.id} className="border-t border-gray-200">
+                  <td className="p-3">
+                    <input
+                      type="checkbox"
+                      aria-label={`${item.product.name} 선택`}
+                      checked={unavailableReason === null && !uncheckedIds.has(item.product.id)}
+                      disabled={unavailableReason !== null}
+                      onChange={() => handleCheckToggle(item.product.id)}
+                    />
+                  </td>
+                  <td className="p-3">
+                    <div className={`flex items-center gap-3 ${isSoldOut ? "text-gray-500" : ""}`}>
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden bg-gray-100">
+                        {item.product.imageUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.product.imageUrl} alt="" className="h-full w-full object-contain" />
+                        )}
+                      </div>
+                      <div>
+                        <p>{item.product.name}</p>
+                        {unavailableReason && (
+                          <p className="text-xs font-semibold text-red-600">
+                            {unavailableReason}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <p>{item.product.name}</p>
-                      {item.product.status !== "ON_SALE" && (
-                        <p className="text-xs text-red-600">품절</p>
-                      )}
+                  </td>
+                  <td className="p-3">{formatPrice(item.product.price)}</td>
+                  <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={`${item.product.name} 수량 빼기`}
+                        onClick={() =>
+                          // 재고보다 많이 담겨 있으면 한 번에 남은 재고까지 줄입니다.
+                          handleQuantityChange(
+                            item.product.id,
+                            Math.min(item.quantity - 1, maxQuantity),
+                          )
+                        }
+                        disabled={isBusy || isSoldOut || item.quantity <= 1}
+                        className="h-7 w-7 rounded border border-gray-300 disabled:opacity-40"
+                      >
+                        -
+                      </button>
+                      <span className="w-6 text-center">{item.quantity}</span>
+                      <button
+                        type="button"
+                        aria-label={`${item.product.name} 수량 더하기`}
+                        onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)}
+                        disabled={isBusy || isSoldOut || item.quantity >= maxQuantity}
+                        className="h-7 w-7 rounded border border-gray-300 disabled:opacity-40"
+                      >
+                        +
+                      </button>
                     </div>
-                  </div>
-                </td>
-                <td className="p-3">{formatPrice(item.product.price)}</td>
-                <td className="p-3">
-                  <div className="flex items-center gap-2">
+                  </td>
+                  <td className="p-3">{formatPrice(getLineTotal(item))}</td>
+                  <td className="p-3 text-right">
                     <button
                       type="button"
-                      aria-label={`${item.product.name} 수량 빼기`}
-                      onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)}
-                      disabled={isBusy || item.quantity <= 1}
-                      className="h-7 w-7 rounded border border-gray-300 disabled:opacity-40"
+                      onClick={() => handleItemRemove(item.product.id)}
+                      disabled={isBusy}
+                      className="rounded border border-gray-300 px-3 py-1 disabled:opacity-50"
                     >
-                      -
+                      삭제
                     </button>
-                    <span className="w-6 text-center">{item.quantity}</span>
-                    <button
-                      type="button"
-                      aria-label={`${item.product.name} 수량 더하기`}
-                      onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)}
-                      disabled={isBusy || item.quantity >= MAX_ITEM_QUANTITY}
-                      className="h-7 w-7 rounded border border-gray-300 disabled:opacity-40"
-                    >
-                      +
-                    </button>
-                  </div>
-                </td>
-                <td className="p-3">{formatPrice(getLineTotal(item))}</td>
-                <td className="p-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleItemRemove(item.product.id)}
-                    disabled={isBusy}
-                    className="rounded border border-gray-300 px-3 py-1 disabled:opacity-50"
-                  >
-                    삭제
-                  </button>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
           <tfoot>
             <tr className="border-t border-gray-300 font-semibold">

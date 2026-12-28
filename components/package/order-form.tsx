@@ -11,12 +11,14 @@
  * 아주 빠른 연타까지 막기 위해 useRef 로 한 번 더 잠급니다.
  * (서버도 트랜잭션으로 한 번 더 막기 때문에 이중 안전장치입니다)
  */
-import { unstable_rethrow } from "next/navigation";
+import Link from "next/link";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { createOrderAction } from "@/app/actions/order-actions";
 import { formatPrice } from "@/lib/format";
 import { getLineTotal } from "@/lib/package/get-line-total";
+import { getUnavailableReason } from "@/lib/package/package-item-availability";
 
 import type { FormEvent } from "react";
 import type { PackageItem } from "@/types/package";
@@ -25,6 +27,7 @@ const INPUT_CLASS_NAME =
   "rounded border border-gray-400 bg-white px-3 py-2 font-normal text-gray-900 placeholder:text-gray-500";
 
 export default function OrderForm({ items }: { items: PackageItem[] }) {
+  const router = useRouter();
   const [receiverName, setReceiverName] = useState("");
   const [receiverPhone, setReceiverPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
@@ -66,6 +69,8 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
 
       if (result && !result.ok) {
         setErrorMessage(result.message);
+        // 주문서를 연 뒤 품절되거나 재고가 줄었을 수 있어 최신 상태를 다시 읽습니다.
+        router.refresh();
         isSubmittingRef.current = false;
         setIsSubmitting(false);
       }
@@ -86,6 +91,7 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
     );
   }
 
+  const hasUnavailableItem = items.some((item) => getUnavailableReason(item) !== null);
   const totalAmount = items.reduce((sum, item) => sum + getLineTotal(item), 0);
 
   return (
@@ -102,7 +108,14 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
         <tbody>
           {items.map((item) => (
             <tr key={item.product.id} className="border-t border-gray-200">
-              <td className="p-3">{item.product.name}</td>
+              <td className="p-3">
+                <p>{item.product.name}</p>
+                {getUnavailableReason(item) && (
+                  <p className="text-xs font-semibold text-red-600">
+                    {getUnavailableReason(item)}
+                  </p>
+                )}
+              </td>
               <td className="p-3">{item.quantity}</td>
               <td className="p-3">{formatPrice(getLineTotal(item))}</td>
             </tr>
@@ -117,6 +130,15 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
           </tr>
         </tfoot>
       </table>
+
+      {hasUnavailableItem && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          지금 구매할 수 없는 상품이 있어요.{" "}
+          <Link href="/package" className="underline">
+            장바구니에서 확인하기
+          </Link>
+        </p>
+      )}
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">배송 정보</h2>
       <div className="grid gap-4">
@@ -160,7 +182,7 @@ export default function OrderForm({ items }: { items: PackageItem[] }) {
       <div className="mt-8 flex justify-end">
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || hasUnavailableItem}
           className="rounded bg-gray-800 px-12 py-3 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
         >
           {isSubmitting ? "결제 처리 중..." : `${formatPrice(totalAmount)} 결제하기`}

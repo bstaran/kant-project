@@ -8,6 +8,7 @@
  * 목표 예산은 member.target_budget 컬럼에 저장합니다.
  * 합계와 예산 게이지 퍼센트는 저장하지 않고 조회할 때마다 계산합니다(항상 최신 값).
  */
+import { getMaxQuantity, isProductSoldOut } from "@/lib/package/package-item-availability";
 import { ServiceError } from "@/lib/service-error";
 import { MAX_ITEM_QUANTITY } from "@/lib/validation/package-input";
 
@@ -38,6 +39,37 @@ function createPackageItemNotFoundError(): ServiceError {
     status: 404,
     code: "PACKAGE_ITEM_NOT_FOUND",
     message: "패키지에 담긴 상품이 아니에요.",
+  });
+}
+
+/**
+ * 품절 상품을 담거나 수량을 바꾸려 할 때 쓰는 409 오류
+ */
+function createSoldOutError(): ServiceError {
+  return new ServiceError({
+    status: 409,
+    code: "PRODUCT_NOT_ON_SALE",
+    message: "품절된 상품이에요.",
+  });
+}
+
+/**
+ * 담을 수 있는 최대 수량을 넘었을 때 쓰는 409 오류.
+ * 재고 때문인지, 한 상품 최대 수량(99개) 때문인지에 따라 안내 문장이 달라집니다.
+ */
+function createQuantityLimitError(stock: number): ServiceError {
+  if (stock < MAX_ITEM_QUANTITY) {
+    return new ServiceError({
+      status: 409,
+      code: "STOCK_LIMIT_EXCEEDED",
+      message: `남은 재고가 ${stock}개예요. 장바구니에는 모두 합쳐 ${stock}개까지 담을 수 있어요.`,
+    });
+  }
+
+  return new ServiceError({
+    status: 409,
+    code: "QUANTITY_LIMIT_EXCEEDED",
+    message: `한 상품은 최대 ${MAX_ITEM_QUANTITY}개까지 담을 수 있어요.`,
   });
 }
 
@@ -97,18 +129,18 @@ export async function getPackage(
 
 /**
  * 상품 담기
- * 1) 상품이 있는지, 판매 중(ON_SALE)인지 확인 → 없으면 404, 품절이면 409
+ * 1) 상품이 있는지, 품절이 아닌지 확인 → 없으면 404, 품절이면 409
  * 2) INSERT ... ON CONFLICT: 처음 담는 상품이면 새 줄을 만들고,
  *    이미 담긴 상품이면(기본키 충돌) 기존 수량 + 새 수량으로 UPDATE
- * 3) 합친 수량이 99개를 넘으면 UPDATE 가 일어나지 않아 행이 안 돌아오므로 409
+ * 3) 합친 수량이 남은 재고(최대 99개)를 넘으면 담지 않고 409
  */
 export async function addPackageItem(
   db: Queryable,
   memberId: MemberId,
   { productId, quantity }: PackageItemInput,
 ): Promise<PackageItemInput> {
-  const productResult = await db.query<{ sale_status: ProductStatus }>(
-    "SELECT sale_status FROM product WHERE id = $1",
+  const productResult = await db.query<{ stock: number; sale_status: ProductStatus }>(
+    "SELECT stock, sale_status FROM product WHERE id = $1",
     [productId],
   );
   const product = productResult.rows[0];
@@ -121,12 +153,15 @@ export async function addPackageItem(
     });
   }
 
-  if (product.sale_status !== "ON_SALE") {
-    throw new ServiceError({
-      status: 409,
-      code: "PRODUCT_NOT_ON_SALE",
-      message: "판매 중인 상품이 아니에요.",
-    });
+  if (isProductSoldOut({ stock: product.stock, status: product.sale_status })) {
+    throw createSoldOutError();
+  }
+
+  const maxQuantity = getMaxQuantity(product.stock);
+
+  // NOTE: 처음 담는 상품은 아래 INSERT 의 WHERE 조건을 거치지 않아 여기서 먼저 확인합니다.
+  if (quantity > maxQuantity) {
+    throw createQuantityLimitError(product.stock);
   }
 
   // NOTE: 합친 수량이 최대치를 넘으면 WHERE 조건 때문에 행이 반환되지 않습니다.
@@ -137,29 +172,47 @@ export async function addPackageItem(
      DO UPDATE SET quantity = package.quantity + EXCLUDED.quantity
       WHERE package.quantity + EXCLUDED.quantity <= $4
      RETURNING quantity`,
-    [memberId, productId, quantity, MAX_ITEM_QUANTITY],
+    [memberId, productId, quantity, maxQuantity],
   );
   const row = upsertResult.rows[0];
 
   if (!row) {
-    throw new ServiceError({
-      status: 409,
-      code: "QUANTITY_LIMIT_EXCEEDED",
-      message: `한 상품은 최대 ${MAX_ITEM_QUANTITY}개까지 담을 수 있어요.`,
-    });
+    throw createQuantityLimitError(product.stock);
   }
 
   return { productId, quantity: row.quantity };
 }
 
 /**
- * 수량 변경: 수량을 "더하기"가 아니라 보낸 값으로 "바꾸기". 담겨 있지 않으면 404
+ * 수량 변경: 수량을 "더하기"가 아니라 보낸 값으로 "바꾸기".
+ * 담겨 있지 않으면 404, 품절이거나 남은 재고보다 많으면 409
  */
 export async function updatePackageItemQuantity(
   db: Queryable,
   memberId: MemberId,
   { productId, quantity }: PackageItemInput,
 ): Promise<PackageItemInput> {
+  const productResult = await db.query<{ stock: number; sale_status: ProductStatus }>(
+    `SELECT p.stock, p.sale_status
+       FROM package pk
+       JOIN product p ON p.id = pk.product_id
+      WHERE pk.member_id = $1 AND pk.product_id = $2`,
+    [memberId, productId],
+  );
+  const product = productResult.rows[0];
+
+  if (!product) {
+    throw createPackageItemNotFoundError();
+  }
+
+  if (isProductSoldOut({ stock: product.stock, status: product.sale_status })) {
+    throw createSoldOutError();
+  }
+
+  if (quantity > getMaxQuantity(product.stock)) {
+    throw createQuantityLimitError(product.stock);
+  }
+
   const result = await db.query<{ quantity: number }>(
     `UPDATE package SET quantity = $3
       WHERE member_id = $1 AND product_id = $2
