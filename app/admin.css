@@ -182,8 +182,14 @@
 .admin main input[type="submit"] {
   border-color: var(--border);
 }
-.admin main label {
+.admin main label:not(.field) {
   font-weight: 620;
+}
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
 }
 .admin main :is(button, a):is(.bg-gray-900, .bg-gray-800):hover {
   background: #574138;
@@ -276,8 +282,7 @@
   .metrics dt {
     font-size: 13px;
   }
-  .admin main form[action="/admin/products"] > div > div,
-  .admin main form[action="/admin/products"] select {
+  .admin-filters .field {
     width: 100%;
   }
   .admin main :is(input, textarea, select):not(.control) {

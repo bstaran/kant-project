@@ -1133,16 +1133,6 @@
   align-items: center;
   gap: 8px 12px;
 }
-.guide-contrast-controls label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-  font: var(--type-label);
-}
-.guide-contrast-controls select {
-  font-weight: 500;
-  width: 100%;
-}
 .guide-contrast-controls button {
   width: fit-content;
   min-height: 38px;
@@ -1171,9 +1161,6 @@
   }
   .guide-contrast-controls label {
     grid-column: 1/-1;
-  }
-  .guide-contrast-controls select {
-    font-size: 16px;
   }
   .guide-contrast-controls button,
   .guide-contrast p {

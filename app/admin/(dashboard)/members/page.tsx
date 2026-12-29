@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { toggleMemberStatusAction } from "@/app/actions/admin-member-actions";
+import Button from "@/components/ui/button";
 import { getAdminMembers } from "@/lib/admin/admin-member-service";
 import { pool } from "@/lib/db";
 import { requireAdminId } from "@/lib/require-auth";
@@ -18,37 +19,30 @@ async function MembersTable({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <form
-        action="/admin/members"
-        className="mb-6 flex flex-wrap items-center gap-2"
-      >
-        <input
-          type="text"
-          name="q"
-          defaultValue={q}
-          placeholder="이름 또는 이메일 검색"
-          className="w-64 rounded border border-gray-300 px-3 py-1.5 text-sm"
-        />
-        <select
-          name="status"
-          defaultValue={status}
-          className="rounded border border-gray-300 px-3 py-1.5 text-sm"
-        >
-          <option value="">전체 상태</option>
-          <option value="ACTIVE">정상 (ACTIVE)</option>
-          <option value="WITHDRAWN">탈퇴 (WITHDRAWN)</option>
-        </select>
-        <button
-          type="submit"
-          className="rounded bg-gray-900 px-4 py-1.5 text-sm text-white hover:bg-gray-800"
-        >
+      <form action="/admin/members" className="admin-filters mb-6">
+        <label className="field w-64">
+          회원 검색
+          <input
+            type="text"
+            name="q"
+            defaultValue={q}
+            placeholder="이름 또는 이메일 검색"
+            className="control"
+          />
+        </label>
+        <label className="field">
+          상태
+          <select name="status" defaultValue={status} className="control">
+            <option value="">전체 상태</option>
+            <option value="ACTIVE">정상 (ACTIVE)</option>
+            <option value="WITHDRAWN">탈퇴 (WITHDRAWN)</option>
+          </select>
+        </label>
+        <Button type="submit" variant="secondary">
           검색
-        </button>
+        </Button>
         {(q || status) && (
-          <Link
-            href="/admin/members"
-            className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
+          <Link href="/admin/members" className="action action-outline">
             초기화
           </Link>
         )}
