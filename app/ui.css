@@ -241,3 +241,22 @@
     font-size: 13px;
   }
 }
+
+.modal {
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-height: 90dvh;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--round-lg);
+  box-shadow: var(--shadow-dialog);
+}
+.modal::backdrop {
+  background: #2a191062;
+  backdrop-filter: blur(4px);
+}
+body:has(.modal[open]) {
+  overflow: hidden;
+}

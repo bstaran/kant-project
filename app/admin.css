@@ -193,7 +193,7 @@
 }
 .admin main nav a[aria-current] {
   background: var(--selection);
-  border-color: transparent;
+  border-color: var(--border);
   color: var(--selection-ink);
   font-weight: 750;
 }

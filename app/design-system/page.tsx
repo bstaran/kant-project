@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Brand from "@/components/common/brand";
 
 import { IconGallery, MotionGallery, StudioArtist } from "./assets";
-import { ButtonDemo, FeedbackDemo, FormDemo, ShoppingDemo } from "./examples";
+import { ButtonDemo, FeedbackDemo, FormDemo, ModalDemo, ShoppingDemo } from "./examples";
 import { ColorGuide, LayoutGuide, TypeGuide } from "./foundations";
 import { ExportTokens, GuideNav } from "./navigation";
 import { SECTIONS, type SectionId } from "./sections";
@@ -104,6 +104,12 @@ export default function DesignSystemPage() {
             description="색상과 글자, 아이콘을 함께 써서 상태를 구분해요."
           >
             <FeedbackDemo />
+          </Section>
+          <Section
+            id="modal"
+            description="선택과 확인을 한 화면에서 처리해요. 아래 예시는 실제 주문을 변경하지 않아요."
+          >
+            <ModalDemo />
           </Section>
           <Section
             id="shopping"
