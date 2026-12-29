@@ -87,7 +87,7 @@ function ColorSelect({
   onChange: (color: string) => void;
 }) {
   return (
-    <label>
+    <label className="field">
       {label}
       <select
         className="control"

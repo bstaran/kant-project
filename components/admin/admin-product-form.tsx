@@ -18,12 +18,12 @@ type Props = {
   product?: Product;
 };
 
-const INPUT_CLASS = "control w-full text-sm";
+const INPUT_CLASS = "control";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block space-y-2">
-      <span className="block text-sm font-medium">{label}</span>
+    <label className="field">
+      {label}
       {children}
     </label>
   );
@@ -102,7 +102,7 @@ export default function AdminProductForm({ product }: Props) {
               name="brand"
               defaultValue={product?.brand ?? "다이소"}
               disabled={isEditMode}
-              className={`${INPUT_CLASS} disabled:bg-gray-100 disabled:text-gray-600`}
+              className={INPUT_CLASS}
             >
               <option value="다이소">다이소</option>
               <option value="이케아">이케아</option>
@@ -227,7 +227,7 @@ export default function AdminProductForm({ product }: Props) {
               onChange={(event) =>
                 setStatus(event.target.value === "ON_SALE" ? "ON_SALE" : "SOLD_OUT")
               }
-              className={`${INPUT_CLASS} disabled:bg-gray-100`}
+              className={INPUT_CLASS}
             >
               <option value="ON_SALE">판매중</option>
               <option value="SOLD_OUT">품절</option>

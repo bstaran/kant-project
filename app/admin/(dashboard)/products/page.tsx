@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import AdminProductList from "@/components/admin/admin-product-list";
 import Pagination from "@/components/products/pagination";
+import Button from "@/components/ui/button";
 import { listAdminProducts } from "@/lib/admin/admin-product-service";
 import { pool } from "@/lib/db";
 import { requireAdminId } from "@/lib/require-auth";
@@ -36,72 +37,43 @@ async function AdminProductListContent({
         method="GET"
         className="rounded-lg border bg-gray-50 p-4"
       >
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-48 flex-1">
-            <label htmlFor="q" className="mb-1 block text-sm font-medium">
-              상품 검색
-            </label>
-
+        <div className="admin-filters">
+          <label className="field min-w-48 flex-1">
+            상품 검색
             <input
-              id="q"
               name="q"
               type="search"
               defaultValue={filter.q ?? ""}
               maxLength={50}
               placeholder="상품명, 품번, 브랜드 검색"
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-500"
+              className="control"
             />
-          </div>
+          </label>
 
-          <div>
-            <label htmlFor="brand" className="mb-1 block text-sm font-medium">
-              브랜드
-            </label>
-
-            <select
-              id="brand"
-              name="brand"
-              defaultValue={filter.brand ?? ""}
-              className="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900"
-            >
+          <label className="field">
+            브랜드
+            <select name="brand" defaultValue={filter.brand ?? ""} className="control">
               <option value="">전체 브랜드</option>
               <option value="다이소">다이소</option>
               <option value="이케아">이케아</option>
             </select>
-          </div>
+          </label>
 
-          <div>
-            <label
-              htmlFor="category"
-              className="mb-1 block text-sm font-medium"
-            >
-              카테고리
-            </label>
-
-            <select
-              id="category"
-              name="category"
-              defaultValue={filter.category ?? ""}
-              className="rounded-md border bg-white px-3 py-2"
-            >
+          <label className="field">
+            카테고리
+            <select name="category" defaultValue={filter.category ?? ""} className="control">
               <option value="">전체 카테고리</option>
               <option value="수납함">수납함</option>
               <option value="주방 정리용품">주방 정리용품</option>
               <option value="조명">조명</option>
             </select>
-          </div>
+          </label>
 
-          <button
-            type="submit"
-            className="rounded-md bg-gray-900 px-5 py-2 text-white hover:bg-gray-700"
-          >
+          <Button type="submit" variant="secondary">
             검색
-          </button>
+          </Button>
 
-          <Link
-            href="/admin/products"
-            className="rounded-md border bg-white px-4 py-2"
-          >
+          <Link href="/admin/products" className="action action-outline">
             초기화
           </Link>
         </div>
