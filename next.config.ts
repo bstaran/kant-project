@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // DB 인증서는 실행 중에 경로로 읽으므로 배포 파일에 직접 포함한다.
+  outputFileTracingIncludes: {
+    "/*": ["./certs/*.crt"],
+  },
   turbopack: {
     rules: {
       "*.css": {
