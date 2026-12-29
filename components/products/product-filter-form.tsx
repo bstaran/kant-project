@@ -36,14 +36,14 @@ export default function ProductFilterForm({ filter }: ProductFilterFormProps) {
       <form
         action="/products"
         id="filters"
-        className="space-y-5 text-sm"
+        className="grid gap-5"
         data-expanded={expanded}
       >
         <div className="hidden items-center justify-between md:flex">
           <strong className="flex items-center gap-2 text-lg">
             <SlidersHorizontal size={18} /> 필터
           </strong>
-          <Link href="/products" className="text-sm text-gray-500 underline">
+          <Link href="/products" className="action action-outline action-sm">
             초기화
           </Link>
         </div>
@@ -52,8 +52,8 @@ export default function ProductFilterForm({ filter }: ProductFilterFormProps) {
 
         {filter.category && <input type="hidden" name="category" value={filter.category} />}
 
-        <label className="grid gap-1">
-          <span className="font-semibold">브랜드</span>
+        <label className="field">
+          브랜드
           <select name="brand" defaultValue={filter.brand ?? ""} className="control">
             <option value="">전체</option>
             <option value="다이소">다이소</option>
@@ -62,16 +62,14 @@ export default function ProductFilterForm({ filter }: ProductFilterFormProps) {
         </label>
 
         <fieldset>
-          <legend className="mb-2 font-semibold">내 공간 크기 (cm)</legend>
+          <legend>내 공간 크기 (cm)</legend>
           <SizeGuide />
           <DimensionFields values={filter} />
-          <p className="mt-2 text-xs text-gray-500">
-            입력한 크기 이하의 상품만 보여 드려요.
-          </p>
+          <p className="field-hint mt-2">입력한 크기 이하의 상품만 보여 드려요.</p>
         </fieldset>
 
-        <label className="grid gap-1">
-          <span className="font-semibold">정렬</span>
+        <label className="field">
+          정렬
           <select name="sort" defaultValue={filter.sort} className="control">
             {SORT_OPTIONS.map(([value, label]) => (
               <option key={value} value={value}>
@@ -81,12 +79,14 @@ export default function ProductFilterForm({ filter }: ProductFilterFormProps) {
           </select>
         </label>
 
-        <Button type="submit" className="w-full">
-          필터 적용
-        </Button>
-        <Link href="/products" className="block text-center underline md:hidden">
-          초기화
-        </Link>
+        <div className="grid gap-2">
+          <Button type="submit">필터 적용</Button>
+          <div className="grid md:hidden">
+            <Link href="/products" className="action action-outline">
+              초기화
+            </Link>
+          </div>
+        </div>
       </form>
     </div>
   );
