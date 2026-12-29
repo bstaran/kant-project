@@ -229,16 +229,15 @@ button.wish-button:hover {
 .filter-box {
   border: 1px solid var(--line);
   border-radius: var(--round-lg);
-  padding: 22px;
+  padding: var(--space-6);
 }
-.filter-box label:has(input[type="radio"]) {
-  cursor: pointer;
-  min-height: 29px;
+.filter-box legend {
+  margin-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font: var(--type-label);
 }
-.filter-box legend,
-.filter-box label > span {
-  font-size: 16px;
-  font-weight: 720;
+.filter-box .dimension-fields input {
+  min-height: 48px;
 }
 .dimension-fields {
   display: grid;
@@ -249,8 +248,8 @@ button.wish-button:hover {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
-  font-size: 14px;
-  font-weight: 570;
+  color: var(--ink-soft);
+  font: var(--type-label);
 }
 .dimension-fields label > span {
   display: block;
@@ -282,12 +281,12 @@ button.wish-button:hover {
   display: none;
 }
 .size-guide {
-  background: #fff8ed;
-  border-radius: 14px;
+  background: var(--warm);
+  border-radius: var(--round-sm);
   width: 100%;
   height: 114px;
-  padding: 5px;
-  margin: 0 0 12px;
+  padding: var(--space-1);
+  margin: 0 0 var(--space-3);
 }
 .size-guide g {
   color: var(--muted);
@@ -399,13 +398,14 @@ body:has(.photo-dialog[open]) {
 }
 @media (max-width: 767px) {
   .filter-box {
-    padding: 14px 18px;
-    border-radius: 15px;
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--round-md);
   }
   .filter-toggle {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--space-2);
+    min-height: 44px;
     font-weight: 650;
     width: 100%;
   }
@@ -413,7 +413,7 @@ body:has(.photo-dialog[open]) {
     transform: rotate(180deg);
   }
   #filters {
-    margin-top: 20px;
+    margin-block: var(--space-3);
   }
   #filters[data-expanded="false"] {
     display: none;
